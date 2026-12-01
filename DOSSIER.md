@@ -34,7 +34,7 @@ WASD/arrows move, Shift sprints, Space dodges. Hold E or left mouse to work on a
 | `game/src/config.js` | Resource and recipe definitions, bounds, seeded randomness, events |
 | `game/src/world.js` | Islands, shoals, resource placement, continuous ground height and tide |
 | `game/src/survival.js` | Authoritative survival loop, gathering, inventory, construction, cooking, repairs, win/loss |
-| `game/src/threats.js` | Mudling and hushwing perception, telegraphs, attacks, counters and spawning |
+| `game/src/threats.js` | Five creature roles, perception, telegraphs, attacks, counters and the hunt director |
 | `game/src/input.js` | Native keyboard/pointer intent boundary and focus cleanup |
 | `game/src/art.js` | Original procedural vector illustration and cached vegetation sprites |
 | `game/src/renderer.js` | Camera, terrain, Y-sorted world, light, weather, telegraphs and event feedback |
