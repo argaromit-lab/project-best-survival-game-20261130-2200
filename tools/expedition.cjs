@@ -32,7 +32,10 @@ async function defend(s, navigating = false) {
     if (navigating) await key('Space');
     else { await page.keyboard.down(code); await key('Space'); await wait(250); await page.keyboard.up(code); }
   }
-  if ((s.player.hunger < 52 || s.player.health < 55 || s.player.warmth < 22) && (s.inventory.meal > 0 || s.inventory.bulb > 0)) await key('KeyF');
+  // Raw bulbs do not heal and make the keeper colder. Preserve them for cooking
+  // when low health is the only concern; otherwise a foraging policy eats its target.
+  if (s.inventory.meal > 0 && (s.player.hunger < 52 || s.player.health < 55 || s.player.warmth < 22)) await key('KeyF');
+  else if (s.inventory.bulb > 0 && s.player.hunger < 45 && s.player.warmth > 35) await key('KeyF');
 }
 async function go(x, y, tolerance = 18) {
   const down = new Set(), start = Date.now();
@@ -123,7 +126,10 @@ async function forageFood() {
 (async () => {
   browser = await chromium.launch({ channel: 'msedge', headless: false }); report.environment.version = browser.version();
   context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
-  await context.tracing.start({ screenshots: true, snapshots: true, sources: true }); page = await context.newPage();
+  // The expedition already stores state/input traces and its four final
+  // screenshots. Avoid retaining per-frame DOM/source/screenshot snapshots
+  // for a multi-minute survival loop.
+  await context.tracing.start({ screenshots: false, snapshots: false, sources: false }); page = await context.newPage();
   page.on('pageerror', error => report.errors.push(error.message)); page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
   await context.route('**/*', async route => { if (route.request().url().startsWith('http://127.0.0.1:4173/') || route.request().url().startsWith('data:')) await route.continue(); else { report.externalRequests.push(route.request().url()); await route.abort(); } });
   await page.goto('http://127.0.0.1:4173/?inspect=1'); await page.waitForFunction(() => window.wickfen); await page.locator('#start-button').click(); await wait(180);
@@ -164,11 +170,24 @@ async function forageFood() {
     result(`repair-${id}`, `${before + 1} bells repaired with inventory spent`, { bells: s.stats.bells, inventory: s.inventory }, s.stats.bells === before + 1 && s.bells.find(b => b.id === id).repaired, ['hold E at bell']);
     if (!finalNightCaptured && s.tide.darkness > .55) { await go(camp.x - 20, camp.y + 20); await capture('01-nightwatch.jpg'); finalNightCaptured = true; }
     if (id === 'moth') {
-      await go(camp.x + 64, camp.y + 32); await checkpoint('prepared for the last storm');
+      // The failed trace showed a test-policy omission: the last bell spends
+      // the reserve, then the unattended brazier dies before dawn. Gather
+      // nearby driftwood and tend the real fire; do not inject game state.
+      await ensure('wood', 3);
+      const fuelWood = (await snap()).inventory.wood;
+      await go(camp.x - 65, camp.y - 10);
+      await page.keyboard.down('KeyE'); await wait(2500); await page.keyboard.up('KeyE');
+      s = await snap(); const stormFire = s.buildings.find(b => b.id === camp.id);
+      result('final-camp-fuel-reserve', 'three gathered wood increase the real final-camp fuel reserve', { beforeWood: fuelWood, wood: s.inventory.wood, fuel: stormFire?.fuel }, s.inventory.wood <= fuelWood - 3 && stormFire?.fuel >= 150, ['WASD to nearby wood', 'hold E to gather', 'WASD into brazier range', 'hold E to tend']);
+      const safeShelter = s.buildings.filter(b => b.kind === 'shelter' && Math.hypot(b.x - camp.x, b.y - camp.y) < 145).sort((a, b) => Math.hypot(a.x - camp.x, a.y - camp.y) - Math.hypot(b.x - camp.x, b.y - camp.y))[0];
+      assert.ok(safeShelter, 'Final camp has no nearby shelter');
+      await go(safeShelter.x, safeShelter.y, 30); await checkpoint('prepared for the last storm');
       const start = Date.now();
       while (Date.now() - start < 230000) {
         const current = await snap(); if (current.mode === 'won') break; assert.equal(current.mode, 'playing', 'Last storm ended in failure');
         await defend(current);
+        const home = await snap(), retreat = home.buildings.find(b => b.id === safeShelter.id);
+        if (retreat && Math.hypot(retreat.x - home.player.x, retreat.y - home.player.y) > 48) await go(retreat.x, retreat.y, 34);
         const currentFire = current.buildings.find(b => b.id === camp.id);
         if (currentFire.fuel < 65 && current.inventory.wood > 0) { await page.keyboard.down('KeyE'); await wait(820); await page.keyboard.up('KeyE'); }
         if (current.tide.darkness > .7 && !finalNightCaptured) { await capture('01-nightwatch.jpg'); finalNightCaptured = true; }

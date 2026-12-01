@@ -17,17 +17,15 @@
   <div id="hud" hidden>
     <header class="topline">
       <div class="wordmark"><svg viewBox="0 0 40 52" aria-hidden="true"><path d="M8 40h24M11 37V17h18v20M15 17q-1-13 5-13t5 13M20 24c-11 13 9 17 0 0ZM6 46q7-5 14 0t14 0"/></svg><div><strong>Wickfen</strong><span>Keep a little fire.</span></div></div>
-      <div class="heading-objective"><span id="objective-label">Rekindle the tide bells</span><div id="bell-progress" aria-label="Tide bell progress"></div></div>
+      <div class="heading-objective"><span id="objective-label">Rekindle the tide bells</span><div id="bell-progress" aria-label="Tide bell progress"></div><div id="danger-cue" class="danger-cue" role="status" hidden><strong id="danger-title"></strong><span id="danger-detail" hidden></span></div></div>
       <div class="clock"><svg id="clock-art" viewBox="0 0 44 44" aria-hidden="true"></svg><div><strong id="day-label">Day 1</strong><span id="phase-label">Daylight</span></div><button id="pause-button" class="quiet-button" aria-label="Pause game" title="Pause (Esc)">Ⅱ</button></div>
     </header>
     <section class="vitals" aria-label="Survival status">
       <div class="vital health"><div><span>Health</span><strong id="health-value">100</strong></div><div class="track"><i id="health-bar"></i></div></div>
       <div class="vital hunger"><div><span>Hunger</span><strong id="hunger-value">86</strong></div><div class="track"><i id="hunger-bar"></i></div></div>
       <div class="vital warmth"><div><span>Warmth</span><strong id="warmth-value">88</strong></div><div class="track"><i id="warmth-bar"></i></div></div>
-      <div class="lantern-stat"><span class="lantern-symbol"></span><span>Lantern <strong id="lantern-value">80</strong></span><kbd>R</kbd><span class="stamina-track" title="Stamina"><i id="stamina-bar"></i></span></div>
-      <p id="exposure" aria-live="polite">Dry ground</p>
+      <div class="lantern-stat"><kbd>R</kbd><span>Lantern <strong id="lantern-value">80</strong></span><svg id="fire-status" viewBox="0 0 20 24" aria-label="Warmth from fire" hidden><path d="M10 2c4 7-4 7-1 12 2-1 4-3 4-6 10 12-3 19-8 11C1 13 7 9 10 2Z"/></svg><span id="exposure" aria-live="polite">Dry ground</span><span class="stamina-track" title="Stamina"><i id="stamina-bar"></i></span></div>
     </section>
-    <section class="tide-panel" aria-label="Tide forecast and hunting pressure"><div><span id="tide-label">Low tide</span><strong id="tide-direction">Receding</strong></div><div class="tide-track"><i id="tide-bar"></i><span></span><span></span><span></span></div><p id="weather-label">A quiet wind off the water</p><p id="hunt-label" role="status">The reeds are listening</p></section>
     <div id="interaction-hint" class="interaction-hint" hidden></div>
     <div id="toast" class="toast" role="status" hidden></div>
     <div id="build-tray" class="build-tray" hidden><div class="tray-heading"><span>Make a way home</span><small>Click to place · right-click to cancel</small></div><div id="recipe-list"></div></div>
@@ -36,15 +34,14 @@
       <div class="inventory-wrap"><div class="inventory-heading"><span>Satchel</span><span id="capacity">6 / 36</span></div><div id="inventory" class="inventory"></div></div>
       <div class="quick-actions"><button id="eat-button" title="Eat a roast or raw bulb (F)"><kbd>F</kbd> Eat</button><button id="cook-button" title="Roast a bulb beside a lit fire (C)"><kbd>C</kbd> Roast</button></div>
     </footer>
-    <div class="location"><span class="location-line"></span><span id="region">Cinder Rest</span><small id="footnote">WASD move · E gather · right-click flare</small></div>
-    <aside class="map-panel"><button id="map-button" title="Expand map (M)"><span>The fen</span><kbd>M</kbd></button><canvas id="fen-map" width="220" height="175" aria-label="Map showing the keeper, islands, and three tide bells"></canvas><div class="map-key"><span><i></i>You</span><span><i></i>Tide bell</span></div></aside>
-    <button id="help-button" class="help-button" title="Field guide (H)">Field guide <kbd>H</kbd></button>
+    <div class="location"><span class="location-line"></span><span id="region">Cinder Rest</span><small id="footnote"><span><kbd>WASD</kbd> Move</span><span><kbd>E</kbd> Gather</span><span><kbd>Space</kbd> Dodge</span><span><kbd>Q</kbd> Flare</span></small></div>
+    <div class="map-dock"><button id="help-button" class="help-button" title="Field guide (H)">Field guide <kbd>H</kbd></button><section class="tide-panel" aria-label="Tide forecast and hunting pressure"><div><span id="tide-label">Low tide</span><strong id="tide-direction">Receding</strong></div><div class="tide-track"><i id="tide-bar"></i><span></span><span></span><span></span></div><p id="weather-label">A quiet wind off the water</p><p id="hunt-label" role="status" hidden>The reeds are listening</p></section><aside class="map-panel"><button id="map-button" title="Expand map (M)" aria-expanded="false"><span>The fen</span><kbd>M</kbd></button><canvas id="fen-map" width="520" height="420" aria-label="Map of high ground, tidal flats, flooded water, raised paths, the keeper and tide bells"></canvas><div class="map-key"><span><i class="key-high"></i>High ground</span><span><i class="key-tidal"></i>Tidal flats</span><span><i class="key-water"></i>Flooded</span><span><i class="key-walk"></i>Raised path</span><span><i class="key-player"></i>You</span><span><i class="key-bell"></i>Tide bell</span></div><p class="map-bearing"><span>Bearing to next bell</span><strong id="map-target">Find a tide bell</strong></p></aside></div>
   </div>
   <section id="title-screen" class="screen title-screen" aria-label="Main menu">
     <div class="title-copy"><div class="title-emblem" aria-hidden="true"><svg viewBox="0 0 100 78"><path d="M28 55h44M33 51V24h34v27M40 24Q37 3 50 3t10 21M50 32c-18 20 16 24 0 0ZM12 67q12-8 24 0t24 0 24 0M22 76q10-6 20 0t20 0 20 0"/></svg></div><h1>Wickfen</h1><p class="title-motto">Keep a little fire.</p><p class="title-story">The sea returns each night.<br>You must, too.</p><p class="title-description">Gather what the fen gives. Build above the rising tide. Rekindle three ancient bells, and guide the dawn home.</p><button id="start-button" class="primary-button">Wake the keeper <span aria-hidden="true">↗</span></button><div class="title-controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>E</kbd> Hold to gather</span><span><kbd>1</kbd>–<kbd>4</kbd> Build</span></div><p class="title-note">An original survival tale for keyboard &amp; mouse.</p></div>
     <div class="title-world-caption"><span>Cinder Rest</span><p>The last warm place<br>in a very large sea.</p></div>
   </section>
-  <section id="pause-screen" class="screen modal-screen" hidden aria-label="Game paused"><div class="modal"><p class="modal-kicker">The tide can wait.</p><h2>Take a breath.</h2><p id="pause-reason">Your fire will be here when you return.</p><button id="resume-button" class="primary-button">Return to the fen</button><button id="restart-pause" class="text-button">Begin again</button><button id="guide-pause" class="text-button">Read the field guide</button></div></section>
+  <section id="pause-screen" class="screen modal-screen" hidden aria-label="Game paused"><div class="modal"><p class="modal-kicker">The tide can wait.</p><h2>Take a breath.</h2><p id="pause-reason">Your fire will be here when you return.</p><button id="resume-button" class="primary-button">Return to the fen</button><button id="restart-pause" class="text-button">Begin again</button><button id="guide-pause" class="text-button">Read the field guide</button><button id="minimal-hud-button" class="text-button" aria-pressed="false">Minimal HUD: off (U)</button></div></section>
   <section id="ending-screen" class="screen modal-screen" hidden aria-label="Run complete"><div class="modal ending"><p class="modal-kicker" id="ending-kicker"></p><h2 id="ending-title"></h2><p id="ending-description"></p><div id="run-stats" class="run-stats"></div><button id="restart-button" class="primary-button">Wake once more</button><button id="menu-button" class="text-button">Back to the shore</button></div></section>
   <section id="guide-screen" class="screen guide-screen" hidden aria-label="Field guide">
     <div class="guide">
@@ -60,13 +57,14 @@
           <p>Reedwalks stay above the highest tide. Braziers repel mudlings and reedstalkers, but heavy armor and airborne spores can cross their light. Shelters block spore damage and slow hunger. Snares catch ground creatures for amber; a bellower needs two traps, or a trap followed by well-timed flares.</p>
           <h3>Read the hunt</h3>
           <p>The forecast warns before a hunting party arrives. Use the lull to gather and prepare. Nights bring larger mixed packs. Every repaired bell calls a new hunt; the final storm tests your route, food and defenses together.</p>
+          <h3>Read the map</h3><div class="map-key guide-map-key"><span><i class="key-high"></i>High ground</span><span><i class="key-tidal"></i>Tidal flats</span><span><i class="key-water"></i>Flooded</span><span><i class="key-walk"></i>Raised path</span><span><i class="key-player"></i>You</span><span><i class="key-bell"></i>Tide bell</span></div><p>The dotted bearing points toward the nearest unlit bell. It does not promise a dry route. Press U to hide control reminders, or change Minimal HUD in the pause menu.</p>
         </section>
         <section>
           <h3>Know what follows you</h3>
           <p><b>Mudlings</b> pause, then rush down the amber lane. Dodge sideways, lure them into a snare, or retreat to firelight.</p>
           <p><b>Reedstalkers</b> are thin, amber-eyed hunters. They approach from your flank and crouch before leaping at a fixed point. Move across their lane; a flare can finish one.</p>
           <p><b>Sporebacks</b> keep their distance. Violet circles mark where their lobbed spores will land. Leave the circle, clear it with a flare, or take cover in a reed shelter.</p>
-          <p><b>Bellowers</b> wear stone armor and ignore fire. Raised fists warn of a spreading shockwave. Dodge through the ring, then flare the glowing exposed heart. Snares crack their armor.</p>
+          <p><b>Bellowers</b> wear stone armor and ignore fire. The red disk fills toward the outer attack boundary; a Space cue near your feet warns late in the windup. Dodge the shockwave, then aim for the golden heart marked Q. Its opening briefly slows the whole fen. Esc on the reticle means cancel a building plan first; R means refill your light. Snares crack their armor.</p>
           <p><b>Hushwings</b> wake after dark, following and draining light. Flare before they reach your lantern or brazier.</p>
           <h3>Give the dawn a voice</h3>
           <p>Restore the three marked tide bells, each for <b>4 wood + 3 amber</b>. Then survive until dawn.</p>

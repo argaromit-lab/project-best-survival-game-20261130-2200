@@ -1,5 +1,6 @@
 import { ITEMS, RECIPES, WORLD, canAfford, carried, clamp, distance } from './config.js';
-import { fireNear, nearestBell, nearestResource, radialShape, regionAt, shelterNear } from './world.js';
+import { fireNear, groundHeight, nearestBell, nearestResource, regionAt, shelterNear } from './world.js';
+import { bellBearing, dangerSignal, terrainBand } from './presentation.js';
 
 const paths = {
   wood: '<path d="m5 25 23-9 5 6-23 9Zm3-2 4 6m-3-4 3 1m4-5 11-3M20 21l-1-9 4-2 1 10"/><path d="m12 18-3-5m17 13 4 4"/>',
@@ -18,17 +19,20 @@ const element = id => document.getElementById(id);
 const sentence = text => text.charAt(0) + text.slice(1).toLowerCase();
 export class KeeperUI {
   constructor(controls) {
-    this.controls = controls; this.buildOpen = false; this.guideOpen = false; this.mapExpanded = false; this.lastMode = '';
+    this.controls = controls; this.buildOpen = false; this.guideOpen = false; this.mapExpanded = false; this.lastMode = ''; this.minimalHud = false;
+    try { this.minimalHud = localStorage.getItem('wickfen-minimal-hud') === '1'; } catch {}
     this.nodes = {};
-    for (const id of ['hud', 'title-screen', 'pause-screen', 'ending-screen', 'guide-screen', 'health-value', 'hunger-value', 'warmth-value', 'lantern-value', 'health-bar', 'hunger-bar', 'warmth-bar', 'stamina-bar', 'day-label', 'phase-label', 'clock-art', 'tide-label', 'tide-direction', 'tide-bar', 'weather-label', 'hunt-label', 'objective-label', 'bell-progress', 'exposure', 'region', 'capacity', 'toast', 'interaction-hint', 'build-tray', 'build-button', 'fen-map', 'sound-state', 'sound-button']) this.nodes[id] = element(id);
+    for (const id of ['hud', 'title-screen', 'pause-screen', 'ending-screen', 'guide-screen', 'health-value', 'hunger-value', 'warmth-value', 'lantern-value', 'health-bar', 'hunger-bar', 'warmth-bar', 'stamina-bar', 'day-label', 'phase-label', 'clock-art', 'tide-label', 'tide-direction', 'tide-bar', 'weather-label', 'hunt-label', 'objective-label', 'bell-progress', 'exposure', 'fire-status', 'minimal-hud-button', 'region', 'capacity', 'toast', 'interaction-hint', 'build-tray', 'build-button', 'fen-map', 'map-target', 'map-button', 'danger-cue', 'danger-title', 'danger-detail', 'sound-state', 'sound-button']) this.nodes[id] = element(id);
     element('inventory').innerHTML = Object.entries(ITEMS).map(([id, item]) => `<button class="inventory-slot" id="slot-${id}" title="${item.name}. Shift-click to discard one." aria-label="${item.name} inventory. Shift-click to discard one.">${icon(id)}<strong id="count-${id}">0</strong><small>${item.short}</small></button>`).join('');
     for (const kind of Object.keys(ITEMS)) element(`slot-${kind}`).addEventListener('click', event => { if (event.shiftKey) controls.discard(kind); });
     element('recipe-list').innerHTML = RECIPES.map((recipe, i) => `<button class="recipe" id="recipe-${i}" title="${recipe.description}"><kbd>${i + 1}</kbd>${icon(recipe.id)}<strong>${recipe.name}</strong><span class="recipe-cost">${Object.entries(recipe.cost).map(([kind, amount]) => `${amount} ${ITEMS[kind].name.toLowerCase()}`).join('<br>')}</span></button>`).join('');
     const description = document.createElement('p'); description.className = 'recipe-description'; description.id = 'recipe-description'; description.textContent = 'Select a plan. Elevated crossings outlast the tide; firelight does not.'; this.nodes['build-tray'].append(description);
     for (let i = 0; i < RECIPES.length; i++) element(`recipe-${i}`).addEventListener('click', () => controls.select(i));
-    const actions = { 'start-button': 'start', 'pause-button': 'pause', 'resume-button': 'resume', 'restart-button': 'restart', 'restart-pause': 'restart', 'menu-button': 'menu', 'build-button': 'build', 'map-button': 'map', 'help-button': 'guide', 'guide-pause': 'guide', 'close-guide': 'closeGuide', 'guide-return': 'closeGuide', 'sound-button': 'sound', 'eat-button': 'eat', 'cook-button': 'cook' };
+    const actions = { 'start-button': 'start', 'pause-button': 'pause', 'resume-button': 'resume', 'restart-button': 'restart', 'restart-pause': 'restart', 'menu-button': 'menu', 'build-button': 'build', 'map-button': 'map', 'help-button': 'guide', 'guide-pause': 'guide', 'close-guide': 'closeGuide', 'guide-return': 'closeGuide', 'sound-button': 'sound', 'eat-button': 'eat', 'cook-button': 'cook', 'minimal-hud-button': 'minimalHud' };
     for (const [id, action] of Object.entries(actions)) element(id).addEventListener('click', () => controls[action]());
     this.mapContext = this.nodes['fen-map'].getContext('2d');
+    this.mapRaster = document.createElement('canvas'); this.mapRaster.width = 130; this.mapRaster.height = 105;
+    this.mapRasterContext = this.mapRaster.getContext('2d'); this.itemCounts = {}; this.itemChanged = {};
   }
   update(state, renderer, audio) {
     const p = state.player, n = this.nodes;
@@ -38,27 +42,48 @@ export class KeeperUI {
     n['ending-screen'].hidden = !['lost', 'won'].includes(state.mode);
     n['guide-screen'].hidden = !this.guideOpen;
     document.body.classList.toggle('on-title', !playingView);
+    n.hud.classList.toggle('minimal-hud', this.minimalHud); n.hud.classList.toggle('late-day', state.tide.day > 1);
+    n['minimal-hud-button'].textContent = `Minimal HUD: ${this.minimalHud ? 'on' : 'off'} (U)`; n['minimal-hud-button'].setAttribute('aria-pressed', String(this.minimalHud));
     n['sound-state'].textContent = audio.muted ? 'Sound off' : 'Sound on'; n['sound-button'].setAttribute('aria-label', audio.muted ? 'Unmute sound' : 'Mute sound');
     if (!playingView) return;
     for (const meter of ['health', 'hunger', 'warmth']) { n[`${meter}-value`].textContent = Math.ceil(p[meter]); n[`${meter}-bar`].style.width = `${p[meter]}%`; }
     n['lantern-value'].textContent = Math.floor(p.lantern); n['stamina-bar'].style.width = `${p.stamina}%`;
     n['day-label'].textContent = `Day ${state.tide.day}`; n['phase-label'].textContent = sentence(state.tide.label);
-    n['clock-art'].innerHTML = state.tide.darkness > .3 ? '<path d="M31 33A17 17 0 0 1 15 5a17 17 0 1 0 16 28ZM31 7v8m-4-4h8"/>' : '<circle cx="22" cy="22" r="9"/><path d="M22 2v5m0 30v5M2 22h5m30 0h5M8 8l4 4m20 20 4 4M8 36l4-4m20-20 4-4"/>';
+    const nightClock = state.tide.darkness > .3;
+    if (nightClock !== this.nightClock) { this.nightClock = nightClock; n['clock-art'].innerHTML = nightClock ? '<path d="M31 33A17 17 0 0 1 15 5a17 17 0 1 0 16 28ZM31 7v8m-4-4h8"/>' : '<circle cx="22" cy="22" r="9"/><path d="M22 2v5m0 30v5M2 22h5m30 0h5M8 8l4 4m20 20 4 4M8 36l4-4m20-20 4-4"/>'; }
     n['tide-label'].textContent = state.tide.level > .58 ? 'High tide' : state.tide.level < .3 ? 'Low tide' : 'Turning tide';
     n['tide-direction'].textContent = state.tide.rising ? '↑ Rising' : '↓ Receding'; n['tide-bar'].style.width = `${(state.tide.level - .12) / .64 * 100}%`;
     n['weather-label'].textContent = state.weather.storm > .6 ? 'Storm. Find fire or shelter.' : state.tide.darkness > .4 ? 'Hushwings follow the light' : state.tide.rising ? 'Low paths will soon be underwater' : 'The fen is giving its paths back';
-    n['hunt-label'].textContent = state.director.phase === 'warning' ? `${state.director.label} · ${Math.ceil(state.director.timer)}s` : `${state.director.label} · ${state.director.active} nearby`;
+    const huntLabel = state.director.phase === 'warning' ? `${state.director.label} · ${Math.ceil(state.director.timer)}s` : `${state.director.label} · ${state.director.active} nearby`;
+    if (n['hunt-label'].textContent !== huntLabel) n['hunt-label'].textContent = huntLabel;
     n['hunt-label'].classList.toggle('hunt-warning', state.director.phase === 'warning');
+    n['hunt-label'].hidden = state.director.phase !== 'warning';
     const fire = fireNear(state, p), shelter = shelterNear(state, p);
-    n.exposure.textContent = fire ? `By the fire · ${Math.ceil(fire.fuel)}s of warmth` : shelter ? 'Sheltered · conserving food' : p.wet ? state.tide.level > .58 ? 'High water · chilling fast' : 'Wading · warmth falling' : p.warmth < 25 ? 'Cold · find a lit brazier' : 'Dry ground';
-    n.exposure.classList.toggle('exposed', p.wet || p.warmth < 25);
+    const fireSeconds = fire ? Math.ceil(fire.fuel / (1 + state.weather.storm * .25)) : 0;
+    const exposure = fire ? `${fireSeconds}s` : shelter ? 'Sheltered' : p.wet ? 'Wading' : p.warmth < 25 ? 'Cold' : '';
+    if (n.exposure.textContent !== exposure) n.exposure.textContent = exposure;
+    n['fire-status'].toggleAttribute('hidden', !fire); n.exposure.setAttribute('aria-label', fire ? `About ${fireSeconds} seconds of fire warmth remaining` : exposure);
+    n.exposure.classList.toggle('exposed', !fire && (p.wet || p.warmth < 25));
     n['objective-label'].textContent = state.winDawn !== null ? 'Keep breathing until dawn' : 'Rekindle the tide bells';
-    n['bell-progress'].innerHTML = state.world.bells.map(bell => `<span class="bell-pip ${bell.repaired ? 'repaired' : ''}">${icon('bell')}<span>${bell.name}</span></span>`).join('');
-    for (const kind of Object.keys(ITEMS)) { element(`count-${kind}`).textContent = state.inventory[kind]; element(`slot-${kind}`).classList.toggle('empty', !state.inventory[kind]); }
+    const bells = state.world.bells.map(b => Number(b.repaired)).join('');
+    if (bells !== this.bells) { this.bells = bells; n['bell-progress'].innerHTML = state.world.bells.map(bell => `<span class="bell-pip ${bell.repaired ? 'repaired' : ''}">${icon('bell')}<span>${bell.name}</span></span>`).join(''); }
+    if (state.elapsed < (this.lastElapsed || 0)) { this.itemCounts = {}; this.itemChanged = {}; }
+    this.lastElapsed = state.elapsed;
+    for (const kind of Object.keys(ITEMS)) {
+      const count = state.inventory[kind], slot = element(`slot-${kind}`);
+      if (this.itemCounts[kind] !== undefined && count > this.itemCounts[kind]) this.itemChanged[kind] = state.elapsed + .8;
+      this.itemCounts[kind] = count; element(`count-${kind}`).textContent = count;
+      slot.classList.toggle('empty', !count); slot.classList.toggle('changed', state.elapsed < (this.itemChanged[kind] || 0));
+    }
+    const signal = dangerSignal(state), cue = n['danger-cue'];
+    cue.hidden = ['none', 'opportunity'].includes(signal.level) || this.buildOpen; cue.dataset.level = signal.level;
+    if (n['danger-title'].textContent !== signal.label) n['danger-title'].textContent = signal.label;
+    if (n['danger-detail'].textContent !== signal.detail) n['danger-detail'].textContent = signal.detail;
     n.capacity.textContent = `${carried(state.inventory)} / ${WORLD.capacity}`; n.region.textContent = regionAt(state);
-    n.toast.hidden = state.elapsed >= state.messageUntil || !state.message || this.buildOpen;
-    n.toast.textContent = state.message;
-    if (state.selectedBuild >= 0) this.buildOpen = false;
+    const bossActive = state.enemies.some(e => e.kind === 'brute' && e.health > 0 && (e.state === 'windup' || e.cracked > 0) && distance(e, p) < 360);
+    n.toast.hidden = state.elapsed >= state.messageUntil || !state.message || this.buildOpen || this.mapExpanded || bossActive;
+    if (n.toast.textContent !== state.message) n.toast.textContent = state.message;
+    if (state.selectedBuild >= 0) { this.buildOpen = false; if (this.mapExpanded) this.setMapExpanded(false); }
     n['build-tray'].hidden = !this.buildOpen || state.mode !== 'playing'; n['build-button'].classList.toggle('active', this.buildOpen || state.selectedBuild >= 0);
     for (let i = 0; i < RECIPES.length; i++) {
       element(`recipe-${i}`).classList.toggle('selected', i === state.selectedBuild);
@@ -70,6 +95,12 @@ export class KeeperUI {
     if (state.mode !== this.lastMode && ['lost', 'won'].includes(state.mode)) this.showEnding(state);
     this.lastMode = state.mode;
   }
+  setMapExpanded(expanded) {
+    this.mapExpanded = expanded;
+    this.nodes['fen-map'].closest('.map-panel').classList.toggle('expanded', expanded);
+    this.nodes['map-button'].setAttribute('aria-expanded', String(expanded));
+  }
+  setMinimalHud(minimal) { this.minimalHud = minimal; try { localStorage.setItem('wickfen-minimal-hud', minimal ? '1' : '0'); } catch {} }
   updateHint(state, renderer) {
     const n = this.nodes, p = state.player;
     const bell = nearestBell(state), resource = nearestResource(state);
@@ -78,37 +109,50 @@ export class KeeperUI {
     if (bell) text = canAfford(state.inventory, { wood: 4, amber: 3 }) ? 'Hold to rekindle the bell' : 'Rekindle · 4 wood + 3 amber';
     else if (resource) text = `Hold to gather ${ITEMS[resource.kind].name.toLowerCase()}`;
     else if (fire) text = state.inventory.bulb > 0 && fire.fuel > 0 ? 'Tend fire · C to roast a bulb' : fire.fuel > 0 ? 'Hold to feed the fire · 1 wood' : 'Relight brazier · 1 wood';
-    n['interaction-hint'].hidden = !text || state.mode !== 'playing' || state.selectedBuild >= 0;
+    n['interaction-hint'].hidden = !text || state.mode !== 'playing' || state.selectedBuild >= 0 || this.mapExpanded;
     if (text) {
-      const pos = renderer.worldToScreen(p.x, p.y - 93);
+      const pos = renderer.worldToScreen(p.x, p.y + 44);
       n['interaction-hint'].style.left = `${clamp(pos.x, 150, renderer.width - 150)}px`;
-      n['interaction-hint'].style.top = `${Math.max(104, pos.y)}px`;
+      n['interaction-hint'].style.top = `${clamp(pos.y, 150, renderer.height - 110)}px`;
       n['interaction-hint'].innerHTML = `<kbd>E</kbd>${text}`;
     }
   }
   paintMap(state) {
-    const ctx = this.mapContext, canvas = this.nodes['fen-map'], sx = canvas.width / WORLD.width, sy = canvas.height / WORLD.height;
-    ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.save(); ctx.scale(sx, sy);
-    for (const island of state.world.islands) {
-      ctx.beginPath();
-      for (let i = 0; i <= 50; i++) {
-        const a = i / 50 * 6.283, r = radialShape(island, a) * Math.sqrt(1 - state.tide.level);
-        const x = island.x + Math.cos(a) * island.rx * r, y = island.y + Math.sin(a) * island.ry * r;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    const ctx = this.mapContext, canvas = this.nodes['fen-map'], w = 260, h = 210;
+    if (this.mapWorld !== state.world) {
+      this.mapWorld = state.world; this.mapLevel = null; this.mapHeights = new Float32Array(130 * 105);
+      for (let y = 0; y < 105; y++) for (let x = 0; x < 130; x++) this.mapHeights[y * 130 + x] = groundHeight(state.world, (x + .5) * 20, (y + .5) * 20);
+    }
+    const levelKey = Math.round(state.tide.level * 128);
+    if (levelKey !== this.mapLevel) {
+      this.mapLevel = levelKey; const image = this.mapRasterContext.createImageData(130, 105), counts = { high: 0, tidal: 0, flooded: 0, water: 0 };
+      const colors = { high: [166, 195, 130], tidal: [215, 177, 111], flooded: [57, 126, 151], water: [20, 57, 76] };
+      for (let i = 0; i < this.mapHeights.length; i++) {
+        const band = terrainBand(this.mapHeights[i], state.tide.level);
+        const hatch = band === 'tidal' && (i % 130 + Math.floor(i / 130)) % 6 === 0, color = hatch ? [135, 115, 75] : colors[band]; counts[band]++;
+        image.data[i * 4] = color[0]; image.data[i * 4 + 1] = color[1]; image.data[i * 4 + 2] = color[2]; image.data[i * 4 + 3] = 255;
       }
-      ctx.closePath(); ctx.fillStyle = '#8fa7834d'; ctx.fill(); ctx.strokeStyle = '#b6c19b88'; ctx.lineWidth = 5; ctx.stroke();
+      this.mapRasterContext.putImageData(image, 0, 0); canvas.dataset.bands = JSON.stringify(counts);
+    }
+    ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, w, h); ctx.imageSmoothingEnabled = true; ctx.drawImage(this.mapRaster, 0, 0, w, h);
+    const point = p => ({ x: p.x / 10, y: p.y / 10 }), player = point(state.player), bearing = bellBearing(state);
+    this.nodes['map-target'].textContent = bearing.text;
+    if (bearing.target) {
+      const to = point(bearing.target); ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = '#f5e3b2aa'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(to.x, to.y); ctx.stroke(); ctx.restore();
     }
     for (const b of state.buildings) {
-      ctx.fillStyle = b.kind === 'fire' && b.fuel > 0 ? '#ebbd76' : '#7d9b83';
-      if (b.kind === 'walk') ctx.fillRect(b.x - 38, b.y - 22, 76, 44);
-      else { ctx.beginPath(); ctx.arc(b.x, b.y, 17, 0, 6.29); ctx.fill(); }
+      const p = point(b); ctx.strokeStyle = '#173745'; ctx.lineWidth = 1.5;
+      if (b.kind === 'walk') { ctx.fillStyle = '#fff1bd'; ctx.fillRect(p.x - 5, p.y - 3, 10, 6); ctx.strokeRect(p.x - 5, p.y - 3, 10, 6); }
+      else if (b.kind === 'fire' && b.fuel > 0) { ctx.fillStyle = '#ffb35e'; ctx.beginPath(); ctx.moveTo(p.x, p.y - 5); ctx.lineTo(p.x + 4, p.y + 3); ctx.lineTo(p.x - 4, p.y + 3); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      else if (b.kind === 'shelter') { ctx.strokeStyle = '#f3e4b9'; ctx.beginPath(); ctx.moveTo(p.x - 4, p.y + 3); ctx.lineTo(p.x, p.y - 4); ctx.lineTo(p.x + 4, p.y + 3); ctx.stroke(); }
     }
     for (const bell of state.world.bells) {
-      ctx.save(); ctx.translate(bell.x, bell.y); ctx.rotate(.785); ctx.fillStyle = bell.repaired ? '#ffe2a0' : '#c8b37e'; ctx.fillRect(-21, -21, 42, 42); ctx.restore();
+      const p = point(bell); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.PI / 4); ctx.fillStyle = bell.repaired ? '#f9d782' : '#183c4d'; ctx.strokeStyle = '#fff1c4'; ctx.lineWidth = 2; ctx.fillRect(-4, -4, 8, 8); ctx.strokeRect(-4, -4, 8, 8); ctx.restore();
+      if (bell === bearing.target) { ctx.strokeStyle = '#ffe2a1'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI * 2); ctx.stroke(); }
     }
-    for (const enemy of state.enemies) if (enemy.health > 0 && distance(enemy, state.player) < 360) { ctx.fillStyle = '#e39776'; ctx.beginPath(); ctx.arc(enemy.x, enemy.y, 12, 0, 6.29); ctx.fill(); }
-    ctx.strokeStyle = '#ffe1b1'; ctx.lineWidth = 8; ctx.fillStyle = '#db785f'; ctx.beginPath(); ctx.arc(state.player.x, state.player.y, 21, 0, 6.29); ctx.fill(); ctx.stroke();
-    ctx.restore();
+    for (const enemy of state.enemies) if (enemy.health > 0 && distance(enemy, state.player) < 360) { const p = point(enemy); ctx.fillStyle = '#fc927f'; ctx.strokeStyle = '#401f29'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = '#ff8c68'; ctx.strokeStyle = '#fff4ce'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(player.x, player.y - 6); ctx.lineTo(player.x + 4.5, player.y + 4); ctx.lineTo(player.x - 4.5, player.y + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   showEnding(state) {
     const won = state.mode === 'won';

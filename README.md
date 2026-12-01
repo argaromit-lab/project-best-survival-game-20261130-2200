@@ -35,9 +35,16 @@ Open `http://127.0.0.1:4173` in a desktop browser. Every runtime file is under `
 | R | Burn one amber to refill the lantern |
 | M | Expand the map |
 | H | Field guide |
+| U | Toggle Minimal HUD control reminders |
 | Esc | Cancel a plan or pause |
 
 Losing browser focus pauses the simulation. Audio starts after a user gesture; its mute button is persistent where local storage is available. Reduced-motion preferences suppress camera shake and interface transitions.
+
+The status meters float over the world with dark text/line shadows. A small flame and remaining-fire estimate sit beside the lantern; weather and tide live above the minimap. The compact hotbar has no outer panel. Map legends appear with M or in the field guide, and control reminders become a short key row after Day 1. U, or Minimal HUD in the pause menu, hides those reminders while preserving survival status.
+
+The terrain map separates high ground, tidal flats, flooded water and raised crossings. Its marked bearing points toward the nearest unlit bell; it is a direction, not a promise of a dry route. Interaction prompts sit below the keeper's feet. Nearby gatherables gain a pale rim; working shakes them gently and successful harvests pop toward the keeper. Rare bulbs and amber catch a periodic glint after dark.
+
+Bellower windups fill a red ground disk toward the actual outer attack boundary. A late Space cue appears beside the keeper when still inside it. The exposed heart turns gold, draws in embers and displays a small actionable reticle: Q when a flare is ready, Esc to cancel a plan first, or R to refill. Its opening slows the entire simulation and visual effects to 30% for 0.25 seconds, at most once per two active real-time seconds. Pause freezes this focus clock and restart clears it; frame stalls cannot extend its real-time window. Reduced motion disables the focus moment, cue pulses and camera shake. Red danger, cool weather and warm-fire cues remain confined to the corners.
 
 ## A way home
 
@@ -53,7 +60,7 @@ Each tide bell needs **4 wood and 3 amber**. Restore all three, face the final h
 
 ## Architecture and hand-in
 
-Canvas 2D, browser ES modules and original procedural Web Audio. No engine, downloaded sprites, external fonts, runtime network, npm runtime dependencies or asset build. World generation, survival simulation, threat state machines, input, illustration, rendering, audio and DOM interface have separate source files. A fixed 60 Hz simulation is independent of rendering; the accumulator is bounded and background time is discarded.
+Canvas 2D, browser ES modules and original procedural Web Audio. No engine, downloaded sprites, external fonts, runtime network, npm runtime dependencies or asset build. World generation, survival simulation, threat state machines, presentation signals, bounded feedback/focus, input, illustration, rendering, audio and DOM interface have separate source files. A fixed 60 Hz simulation is independent of rendering; the accumulator is bounded and background time is discarded. The focus delta scales every survival system equally. Regional soil colors, alders, weathered snags, ferns and small marsh flowers vary the scenery. Local fire and lantern pools open warm, readable areas inside the cool night lighting. Canvas alpha masks provide creature outlines, brief hit flashes and gatherable glints; living eyes remain readable above the night layer.
 
 The root `main.ts` runs with Node's standard library, copies the actual static game and real browser captures, and generates the official dossier using the unchanged kit library at `vendor/makefun-game.ts`.
 
@@ -72,11 +79,13 @@ Outputs are `out/game/`, `out/screenshots/`, and `out/dossier.json`. Packaging r
 
 ```sh
 node --test tests/*.test.mjs
+node tools/readability.cjs
 node tools/playtest.cjs
+node tools/combat.cjs
 node tools/expedition.cjs
 ```
 
-Browser scripts use the environment's existing Playwright and desktop Edge, with the static server running. They send real keyboard and pointer inputs and expose only an opt-in, read-only inspector (`?inspect=1`); no test injects gameplay state in the browser. The expedition script regenerates the submitted screenshots. Detailed reports and browser traces are generated under the git-ignored `artifacts/playtest/` directory. They are local test evidence and are not needed to run the game.
+Browser scripts use the environment's existing Playwright and desktop Edge, with the static server running. They send real keyboard and pointer inputs and expose only an opt-in, read-only inspector (`?inspect=1`); no test injects gameplay state in the browser. The expedition script regenerates the submitted screenshots. Detailed reports and browser traces are generated under the git-ignored `artifacts/playtest/` and `.makefun-kit/readability/` directories. They are local test evidence and are not needed to run the game.
 
 The Make.fun source entry and transcript gate are checked separately with the official kit. A local check is not a hidden score or a claim that a submission was accepted. All changes remain local until the owner reviews and explicitly approves publication and entry.
 

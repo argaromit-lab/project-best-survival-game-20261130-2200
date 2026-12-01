@@ -1,156 +1,1018 @@
 {
-  "schema": "wickfen-evidence/1",
-  "title": "Wickfen: differentiated threats and hunting parties",
-  "buildId": "24cfe267a18e94e239645bcb4e501df7e38a8c1461c2dbd18d93054fd0ca86ba",
-  "buildFingerprint": "SHA-256 of each sorted game-relative path followed by its file bytes, recursively under game/.",
-  "checkedOn": "2026-12-01",
+  "schema": "wickfen-evidence/2",
+  "title": "Wickfen: compact HUD and three-layer creature telegraphs",
+  "buildId": "4dfdc0129ec94d3b6b846dae07870c74cdf06c1cda2c0744d6f2501e9ac41858",
+  "checkedAt": "2026-12-01T10:45:51.372Z",
   "scope": "local-only",
-  "userGoal": "More varied, threatening encounters while preserving the illustrated survival setting.",
+  "userGoal": "Borderless status, inline fire timer, docked weather/minimap, compact hotbar, minimal controls, below-feet prompts and spatial creature/resource feedback with a bounded global focus moment.",
+  "fingerprint": "SHA-256 of each sorted game-relative path followed by its file bytes, recursively under game/.",
   "reports": {
-    "simulation": ".makefun-kit/resume-tests.log",
-    "headless": ".makefun-kit/h3-report.json",
-    "coreBrowser": "artifacts/playtest/core-browser-report.json",
-    "combatBrowser": ".makefun-kit/combat-browser/report.json",
-    "expeditionBrowser": "artifacts/playtest/expedition-report.json",
+    "readability": ".makefun-kit/readability/final-report.json",
+    "core": "artifacts/playtest/core-browser-report.json",
+    "combat": ".makefun-kit/combat-browser/report.json",
+    "expedition": "artifacts/playtest/expedition-report.json",
+    "simulation": ".makefun-kit/readability-tests.log",
     "packaging": ".makefun-kit/package-determinism.json",
-    "visualDetector": ".makefun-kit/anti-slop-resume.json"
+    "independentAudit": ".makefun-kit/telegraph-audit.md",
+    "priorAudit": ".makefun-kit/readability-audit.md",
+    "browserTiming": ".makefun-kit/readability/performance.json"
   },
   "testResults": {
-    "simulationTests": 33,
+    "simulationTests": 46,
     "simulationFailures": 0,
-    "headlessScenarios": 7,
-    "coreBrowserChecks": 17,
-    "combatBrowserChecks": 10,
-    "expeditionBrowserChecks": 18,
+    "readability": 21,
+    "core": 17,
+    "combat": 17,
+    "expedition": 19,
     "browserErrors": 0,
     "externalGameRequests": 0,
-    "packagingChecks": 6,
-    "sameCompletePackageManifest": true
+    "identicalPackageManifests": true
   },
+  "retainedCounterexample": {
+    "report": ".makefun-kit/readability/failed-expedition.json",
+    "log": ".makefun-kit/readability/failed-expedition.log",
+    "observation": "The old input policy ate raw bulbs whenever health was low, although raw bulbs do not heal. This repeatedly consumed its gathering target and reduced warmth.",
+    "remedy": "The browser policy now uses cooked meals for health/warmth and reserves raw bulbs for genuine hunger while warm. No survival balance or state was changed."
+  },
+  "additionalCounterexamples": [
+    {
+      "report": ".makefun-kit/telegraph-combat-banner-failure.json",
+      "observation": "The heart reticle was actionable while another creature had a committed rush. A visible danger banner was correct; the assertion incorrectly required every banner to be hidden.",
+      "remedy": "The browser assertion allows a distinct danger/critical cue while requiring the Q reticle and forbidding the old Heart exposed banner."
+    },
+    {
+      "report": ".makefun-kit/telegraph-expedition-storm-failure.json",
+      "observation": "The policy spent its wood on the last repair, let the brazier expire, and repeatedly dodged away from shelter into open water.",
+      "remedy": "The final route gathers fuel, asserts actual wood spending and a fire reserve, and returns to a real shelter after evasion. The successful run reaches dawn with the unchanged game rules."
+    },
+    {
+      "report": ".makefun-kit/telegraph-expedition-fuel-assertion-failure.json",
+      "observation": "Gathering yielded four wood and tending spent three. An assertion wrongly required zero wood remaining despite a correctly fueled camp.",
+      "remedy": "Assert the actual three-wood cost and resulting fuel instead of assuming the gathering yield."
+    },
+    {
+      "report": ".makefun-kit/telegraph-expedition-overdefense-failure.json",
+      "observation": "Extra rush evasion and long waits for health recovery prolonged exposure and failed earlier.",
+      "remedy": "Discard the extra evasion/recovery policy; retain the earlier navigation and warmth policy with only final-camp preparation and retreat fixes."
+    },
+    {
+      "report": ".makefun-kit/telegraph-expedition-browser-closed.json",
+      "observation": "A previous browser session closed before the route completed. Its cause was not established.",
+      "remedy": "The final successful expedition retains native input/state traces and final captures while disabling the expensive per-call DOM/source/screenshot trace snapshots. This is not a measured browser-memory comparison."
+    }
+  ],
   "passes": {
     "H0": {
-      "roles": 2,
-      "initialGuards": 4,
-      "globalCap": 10,
-      "report": ".makefun-kit/h0-report.json"
+      "commit": "a87cd8e",
+      "measuredType": [
+        {
+          "viewport": [
+            1280,
+            800
+          ],
+          "sizes": {
+            "#footnote": 9,
+            "#exposure": 10,
+            ".inventory-slot small": 8,
+            ".inventory-slot svg": 14,
+            ".map-key": 8
+          }
+        },
+        {
+          "viewport": [
+            1024,
+            768
+          ],
+          "sizes": {
+            "#footnote": 8,
+            "#exposure": 10,
+            ".inventory-slot small": 8,
+            ".inventory-slot svg": 14,
+            ".map-key": 8
+          }
+        }
+      ],
+      "expandedMapOverlap": [
+        {
+          "id": "expanded-map-1280",
+          "status": "FAIL"
+        },
+        {
+          "id": "expanded-map-1024",
+          "status": "FAIL"
+        }
+      ],
+      "report": ".makefun-kit/readability/h0-report.json"
     },
     "H1": {
       "decision": "retained",
-      "change": "Cache fire and snare candidates once per threat step.",
-      "identicalSeededPolicies": true,
-      "baselineMedianMs": 223.55,
-      "cachedMedianMs": 68.25,
-      "qualification": "Recorded synthetic Node workload: 6,000 threat steps with 24 enemies and 80 buildings; not browser FPS.",
-      "report": ".makefun-kit/h1-report.json"
+      "measuredType": [
+        {
+          "viewport": [
+            1280,
+            800
+          ],
+          "sizes": {
+            "#footnote": 13,
+            "#exposure": 13,
+            ".inventory-slot small": 11,
+            ".inventory-slot svg": 14,
+            ".map-key": 11
+          }
+        },
+        {
+          "viewport": [
+            1024,
+            768
+          ],
+          "sizes": {
+            "#footnote": 13,
+            "#exposure": 13,
+            ".inventory-slot small": 11,
+            ".inventory-slot svg": 14,
+            ".map-key": 11
+          }
+        }
+      ],
+      "change": "Larger status/control type, heavier icons, semantic elevation map, cached elevation and stable DOM fragments.",
+      "report": ".makefun-kit/readability/h1-report.json"
     },
     "H2": {
-      "decision": "mechanics retained with H3 fairness fixes",
-      "change": "Five complementary creature roles, warned mixed hunts, recovery lulls and bell-triggered escalation.",
-      "counterexample": "The original browser expedition policy wasted amber on armored enemies and failed. The failing log remains local.",
-      "report": ".makefun-kit/h2-report.json",
-      "failureEvidence": ".makefun-kit/h2-expedition.log"
+      "decision": "retained in final build",
+      "change": "Region palettes, four new procedural scenery silhouettes, varied rock profiles and local warm openings in the cool night mask.",
+      "evidence": "Final raw browser captures and unchanged survival/world/threat simulation sources; visual quality is a recorded self-review, not a score."
     },
     "H3": {
-      "decision": "retained after regression and browser checks",
-      "roles": 5,
-      "initialGuards": 7,
-      "globalCap": 24,
-      "simultaneousAttackCap": 3,
-      "fixes": [
-        "Shared telegraph and collision geometry; bounded final attack step.",
-        "Ordered swept player and snare contacts during rushes and leaps.",
-        "Preserve longer existing dodge immunity.",
-        "Retire distant populations without rewards, including the full-cap census annulus.",
-        "Require the final hunt to begin and run for at least 24 seconds before victory."
+      "decision": "retained after final checks",
+      "change": "Borderless compact HUD, docked weather and conditional legends; exact-radius radial windup/late Space cue; golden weak-point reticle; resource rim/glint/harvest flight; creature rim/eyes/hit/mist/breathing; corner states; shared visual/simulation timing with a 0.25-second real-time focus window.",
+      "measuredType": [
+        {
+          "viewport": [
+            1280,
+            800
+          ],
+          "sizes": {
+            "#footnote": 13,
+            "#exposure": 13,
+            ".inventory-slot small": 11,
+            ".inventory-slot svg": 14,
+            ".map-key": 11
+          }
+        },
+        {
+          "viewport": [
+            1024,
+            768
+          ],
+          "sizes": {
+            "#footnote": 13,
+            "#exposure": 13,
+            ".inventory-slot small": 11,
+            ".inventory-slot svg": 14,
+            ".map-key": 11
+          }
+        }
       ],
-      "qualification": "H3 timing is not a behavior-equivalent comparison with H0 because the AI and retirement rules changed."
+      "qualifications": "Timing, reduced-motion and browser geometry checks are distinct from untested human interpretation/fun."
     }
   },
   "mechanics": [
     {
-      "id": "resource-and-building-tradeoffs",
+      "id": "survival-resource-and-building-tradeoffs",
       "status": "verified",
-      "implementation": ["game/src/survival.js:workInteraction", "game/src/survival.js:placeStructure", "game/src/ui.js:KeeperUI"],
-      "behavior": "Gather finite resources, pay for structures and use fire to convert raw food into roasts.",
-      "feedback": "Inventory counts, interaction prompts, built structures and cooking messages.",
-      "browserChecks": ["gather-and-inventory", "construction", "build-refuge", "cooking", "eating"],
-      "scenario": "Real keyboard gathering followed by pointer placement and cooking inputs.",
-      "expected": "Resources leave nodes, enter inventory and are spent by successful actions.",
-      "actual": "All named core browser assertions passed on this build."
+      "implementation": [
+        "game/src/survival.js:workInteraction",
+        "game/src/survival.js:placeStructure"
+      ],
+      "behavior": "Gather finite wood and reeds, pay for permanent raised routes and finite fire, then cook and eat food.",
+      "feedback": "Inventory gains and spending, work progress, world structures, cooking and food messages.",
+      "tests": [
+        {
+          "report": "artifacts/playtest/core-browser-report.json",
+          "check": "gather-and-inventory",
+          "expected": "wood enters inventory and leaves source",
+          "actual": {
+            "inventory": 8,
+            "source": 2
+          },
+          "inputs": [
+            "hold E"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/core-browser-report.json",
+          "check": "construction",
+          "expected": "one functional reedwalk, wood/reeds each −2",
+          "actual": {
+            "structures": 1,
+            "inventory": {
+              "wood": 6,
+              "reed": 5,
+              "bulb": 1,
+              "amber": 1,
+              "meal": 0
+            }
+          },
+          "inputs": [
+            "Digit1",
+            "mouse click"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/core-browser-report.json",
+          "check": "build-refuge",
+          "expected": "a new lit brazier consumes amber",
+          "actual": {
+            "fires": 2,
+            "amber": 0
+          },
+          "inputs": [
+            "Digit2",
+            "mouse click"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/core-browser-report.json",
+          "check": "cooking",
+          "expected": "bulb converted to a roast",
+          "actual": {
+            "wood": 2,
+            "reed": 5,
+            "bulb": 0,
+            "amber": 0,
+            "meal": 1
+          },
+          "inputs": [
+            "C near fire"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/core-browser-report.json",
+          "check": "eating",
+          "expected": "roast consumed and hunger restored",
+          "actual": {
+            "hungerBefore": 84.0319999999976,
+            "hungerAfter": 99.97066666666663,
+            "meal": 0
+          },
+          "inputs": [
+            "F"
+          ]
+        }
+      ]
     },
     {
       "id": "reedstalker-locked-leap",
       "status": "verified",
-      "implementation": ["game/src/threats.js:windup", "game/src/threats.js:advanceAttack", "game/src/renderer.js:ATTACKS"],
-      "behavior": "A committed leap retains its target and permits perpendicular dodge counterplay.",
-      "feedback": "Creature pose and shared attack-lane warning.",
-      "browserChecks": ["reedstalker-real-dodge"],
-      "scenario": "Approach with WASD, then use Space and perpendicular movement.",
-      "expected": "Locked target is unchanged and the committed leap misses.",
-      "actual": "Target stayed fixed; no Reedstalker damage event occurred for the tested leap. Other damage in the encounter is retained in the raw report."
+      "implementation": [
+        "game/src/threats.js:windup",
+        "game/src/threats.js:advanceAttack"
+      ],
+      "behavior": "A committed leap retains its target and can be avoided with perpendicular movement and dodge.",
+      "feedback": "Attack pose and a locked lane in the world.",
+      "tests": [
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "reedstalker-real-dodge",
+          "expected": "locked leap misses after a perpendicular dodge",
+          "actual": {
+            "locked": {
+              "x": 1280,
+              "y": 967.4166666666645
+            },
+            "targetX": 1280,
+            "targetY": 967.4166666666645,
+            "healthBefore": 100,
+            "healthAfter": 100,
+            "state": "recover"
+          },
+          "inputs": [
+            "WASD approach",
+            "Space",
+            "perpendicular movement"
+          ]
+        }
+      ]
     },
     {
-      "id": "sporeback-area-denial",
+      "id": "sporeback-locked-zone",
       "status": "verified",
-      "implementation": ["game/src/threats.js:stepHazards", "game/src/threats.js:windup", "game/src/art.js:paintSporeback"],
-      "behavior": "A ranged attack creates a delayed spore zone at its committed target.",
-      "feedback": "Landing circle followed by a persistent cloud and a distinct creature silhouette.",
-      "browserChecks": ["sporeback-real-zone-dodge"],
-      "scenario": "Approach the ranged threat, then dodge sideways before the cloud lands.",
-      "expected": "Cloud lands at the locked location while the keeper avoids spore damage.",
-      "actual": "Locked-location cloud became active and no spore damage event occurred."
+      "implementation": [
+        "game/src/threats.js:stepHazards",
+        "game/src/renderer.js:paintHazards"
+      ],
+      "behavior": "The committed cloud lands at its locked target and can be escaped before damage.",
+      "feedback": "Landing circle, airborne projectile and persistent cloud.",
+      "tests": [
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "sporeback-real-zone-dodge",
+          "expected": "a locked cloud lands while player is outside it",
+          "actual": {
+            "hazards": [
+              {
+                "id": 1,
+                "age": 1.1666666666666674,
+                "kind": "spore",
+                "x": 1467.5467565320077,
+                "y": 1067.4532434679923,
+                "fromX": 1796.295015827156,
+                "fromY": 965.9294639481462,
+                "radius": 58,
+                "delay": 0,
+                "warning": 0.65,
+                "life": 2.933333333333337
+              }
+            ],
+            "player": {
+              "x": 1362.1775312465345,
+              "y": 956.2182640603814,
+              "vx": 0,
+              "vy": 0,
+              "facing": -1,
+              "health": 88,
+              "hunger": 85.20799999999903,
+              "warmth": 91.2270000000004,
+              "stamina": 96.98333333333309,
+              "lantern": 79.92575000000176,
+              "invulnerable": 0.4166666666666655,
+              "dash": 0,
+              "flare": 0,
+              "gather": 0,
+              "stepping": 27.408441666666604,
+              "wet": true,
+              "waterDepth": 0.2869349677337631
+            },
+            "damage": [
+              {
+                "type": "damage",
+                "x": 1362.1775312465345,
+                "y": 956.2182640603814,
+                "at": 24.466666666666413,
+                "amount": 12,
+                "source": "Reedstalker caught you in its rush."
+              }
+            ]
+          },
+          "inputs": [
+            "approach ranged threat",
+            "Space",
+            "sideways WASD"
+          ]
+        }
+      ]
     },
     {
-      "id": "bellower-bait-and-punish",
+      "id": "bellower-armor-and-recovery",
       "status": "verified",
-      "implementation": ["game/src/threats.js:repelThreats", "game/src/threats.js:stepThreats", "game/src/art.js:paintBellower"],
-      "behavior": "Armor resists panic flares; a slam exposes the heart for a timed counterattack.",
-      "feedback": "Slam warning, expanding shockwave and exposed-heart text and art.",
-      "browserChecks": ["bellower-real-armor", "bellower-real-recovery-window", "bellower-real-counterattack"],
-      "scenario": "Flare during windup, dodge away, then approach and flare during recovery.",
-      "expected": "First flare spends light without damage; recovery flare removes one health.",
-      "actual": "Armor retained health 4 after the first flare; the exposed counterattack lowered it to 3."
+      "implementation": [
+        "game/src/threats.js:repelThreats",
+        "game/src/threats.js:stepThreats"
+      ],
+      "behavior": "Armor prevents blind flare damage; the slam exposes a heart that takes damage during recovery.",
+      "feedback": "Radial warning, shockwave and golden exposed heart.",
+      "tests": [
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "bellower-real-armor",
+          "expected": "a panic flare spends light but armor prevents damage",
+          "actual": {
+            "health": 4,
+            "lantern": 67.89250000000254
+          },
+          "inputs": [
+            "Q during windup"
+          ]
+        },
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "bellower-real-recovery-window",
+          "expected": "the heart is exposed after the shockwave",
+          "actual": {
+            "state": "recover",
+            "cracked": 1.8666666666666694,
+            "distance": 182.6170532222451
+          },
+          "inputs": [
+            "Space away",
+            "approach after the slam"
+          ]
+        },
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "bellower-real-counterattack",
+          "expected": "a recovery flare damages the exposed heavy",
+          "actual": {
+            "health": 3,
+            "original": 4
+          },
+          "inputs": [
+            "bait slam",
+            "move out",
+            "Q during recovery"
+          ]
+        }
+      ]
     },
     {
-      "id": "complete-expedition-and-restart",
+      "id": "readable-hud-and-map",
       "status": "verified",
-      "implementation": ["game/src/survival.js:stepSurvival", "game/src/threats.js:stepDirector", "game/src/main.js:begin"],
-      "behavior": "Three paid bell repairs escalate hunts; survive the final hunt to dawn; win and loss both restart cleanly.",
-      "feedback": "Bell checklist, hunt warnings, storm lighting and terminal screens.",
-      "browserChecks": ["repair-root", "repair-star", "repair-moth", "full-expedition-win", "win-restart", "exposure-damage-and-death", "death-restart"],
-      "scenario": "Normal browser clock with WASD, gather, build, cook, eat, dodge and flare inputs; then a separate exposed-water route with active creatures.",
-      "expected": "Reach a win after all three repairs; reach a loss on the exposed-water route; restart each outcome.",
-      "actual": "Expedition won at approximately 320 simulation seconds with three bells. The separate loss screen names a Reedstalker rush; that route proves loss and restart, not isolated death from cold. Both restart checks passed."
+      "implementation": [
+        "game/style.css",
+        "game/src/ui.js:paintMap",
+        "game/src/presentation.js:terrainBand"
+      ],
+      "behavior": "Borderless shadowed status with inline SVG fire duration; terrain-based map, docked weather and an optional full legend. Minimal reminders preserve survival meters.",
+      "feedback": "Compact item row, conditional map/guide legend, raised-path markers and objective bearing.",
+      "tests": [
+        {
+          "report": ".makefun-kit/readability/final-report.json",
+          "check": "borderless-status-1280",
+          "expected": "borderless shadowed status, visible inline fire timer, weather over minimap, legend hidden during play",
+          "actual": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "0px",
+            "shadow": "rgb(2, 13, 22) 0px 1px 3px, rgb(2, 13, 22) 1px 0px 1px, rgb(2, 13, 22) -1px 0px 1px, rgb(2, 13, 22) 0px -1px 1px",
+            "weatherBackground": "rgba(0, 0, 0, 0)",
+            "weatherDocked": true,
+            "fireIconVisible": true,
+            "fireText": "134s"
+          },
+          "inputs": [
+            "inspect compact HUD"
+          ]
+        },
+        {
+          "report": ".makefun-kit/readability/final-report.json",
+          "check": "borderless-status-1024",
+          "expected": "borderless shadowed status, visible inline fire timer, weather over minimap, legend hidden during play",
+          "actual": {
+            "background": "rgba(0, 0, 0, 0)",
+            "border": "0px",
+            "shadow": "rgb(2, 13, 22) 0px 1px 3px, rgb(2, 13, 22) 1px 0px 1px, rgb(2, 13, 22) -1px 0px 1px, rgb(2, 13, 22) 0px -1px 1px",
+            "weatherBackground": "rgba(0, 0, 0, 0)",
+            "weatherDocked": true,
+            "fireIconVisible": true,
+            "fireText": "133s"
+          },
+          "inputs": [
+            "inspect compact HUD"
+          ]
+        },
+        {
+          "report": ".makefun-kit/readability/final-report.json",
+          "check": "minimal-hud-option",
+          "expected": "U hides reminders while preserving survival status and saving preference",
+          "actual": {
+            "hidden": true,
+            "vitals": true,
+            "saved": "1"
+          },
+          "inputs": [
+            "U"
+          ]
+        },
+        {
+          "report": ".makefun-kit/readability/final-report.json",
+          "check": "guide-map-legend",
+          "expected": "H exposes the full terrain legend",
+          "actual": {
+            "visible": true
+          },
+          "inputs": [
+            "H"
+          ]
+        },
+        {
+          "report": ".makefun-kit/readability/final-report.json",
+          "check": "expanded-map-1024",
+          "expected": "expanded map shows its legend and stays clear of other HUD panels",
+          "actual": {
+            "viewport": [
+              1024,
+              768
+            ],
+            "rects": [
+              {
+                "name": ".wordmark",
+                "x": 20,
+                "y": 18,
+                "right": 200,
+                "bottom": 70
+              },
+              {
+                "name": ".heading-objective",
+                "x": 379.5,
+                "y": 18,
+                "right": 659.5,
+                "bottom": 88
+              },
+              {
+                "name": ".clock",
+                "x": 839,
+                "y": 18,
+                "right": 1004,
+                "bottom": 62
+              },
+              {
+                "name": ".vitals",
+                "x": 20,
+                "y": 106,
+                "right": 225,
+                "bottom": 261
+              },
+              {
+                "name": ".satchel",
+                "x": 333.328125,
+                "y": 674,
+                "right": 690.671875,
+                "bottom": 748
+              },
+              {
+                "name": ".location",
+                "x": 20,
+                "y": 668.5,
+                "right": 240,
+                "bottom": 746
+              },
+              {
+                "name": ".map-dock",
+                "x": 810,
+                "y": 661.609375,
+                "right": 1004,
+                "bottom": 748
+              },
+              {
+                "name": ".map-panel.expanded",
+                "x": 352,
+                "y": 239.6875,
+                "right": 672,
+                "bottom": 643
+              },
+              {
+                "name": ".global-settings",
+                "x": 20,
+                "y": 623,
+                "right": 107.171875,
+                "bottom": 649
+              }
+            ],
+            "clipped": [],
+            "overlap": [],
+            "sizes": {
+              "#footnote": 13,
+              "#exposure": 13,
+              ".inventory-slot small": 11,
+              ".inventory-slot svg": 14,
+              ".map-key": 11
+            },
+            "contrast": {
+              ".inventory-slot small": 8.257533783556529,
+              "#count-meal": 5.768614720567502,
+              ".map-key": 9.544187614640599
+            },
+            "borderless": {
+              "background": "rgba(0, 0, 0, 0)",
+              "border": "0px",
+              "shadow": "rgb(2, 13, 22) 0px 1px 3px, rgb(2, 13, 22) 1px 0px 1px, rgb(2, 13, 22) -1px 0px 1px, rgb(2, 13, 22) 0px -1px 1px",
+              "weatherBackground": "rgba(0, 0, 0, 0)",
+              "weatherDocked": true,
+              "fireIconVisible": true,
+              "fireText": "132s"
+            },
+            "fonts": true,
+            "overflow": false,
+            "invalidSvg": 0,
+            "map": {
+              "label": "Map of high ground, tidal flats, flooded water, raised paths, the keeper and tide bells",
+              "target": "Mothwake · NE",
+              "bands": "{\"high\":705,\"tidal\":2001,\"flooded\":125,\"water\":10819}",
+              "legend": "grid"
+            }
+          },
+          "inputs": [
+            "M"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contextual-combat-feedback",
+      "status": "verified",
+      "implementation": [
+        "game/src/presentation.js:bossTelegraph",
+        "game/src/renderer.js:paintThreatWarnings",
+        "game/src/feedback.js:FenFeedback"
+      ],
+      "behavior": "The actual-radius red windup fills toward impact; a late Space cue appears inside it. A golden heart reticle respects flare range, cooldown, plan cancellation and available light.",
+      "feedback": "Small banner beneath the bell icons, ground disk, feet-level Space key and weak-point reticle; no central opportunity banner.",
+      "tests": [
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "radial-fill-and-space-cue",
+          "expected": "the actual-radius tell reaches at least 70 percent while the keeper is inside",
+          "actual": {
+            "id": 6,
+            "alive": true,
+            "progress": 0.7200000000000004,
+            "radius": 175,
+            "inside": true,
+            "emergency": true,
+            "exposed": false,
+            "inFlareRange": true,
+            "cooling": false,
+            "key": null
+          },
+          "inputs": [
+            "WASD approach",
+            "remain in windup until late cue"
+          ]
+        },
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "readable-exposed-heart-cue",
+          "expected": "the heart keeps an actionable Q reticle; any visible cue remains a distinct, higher-priority danger signal",
+          "actual": {
+            "boss": {
+              "id": 6,
+              "alive": true,
+              "progress": 0,
+              "radius": 175,
+              "inside": false,
+              "emergency": false,
+              "exposed": true,
+              "inFlareRange": true,
+              "cooling": false,
+              "key": "Q"
+            },
+            "cueHidden": false,
+            "cueLevel": "danger",
+            "cueText": "A rush is coming"
+          },
+          "inputs": [
+            "bait slam and approach recovery"
+          ]
+        },
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "real-impact-flash",
+          "expected": "a successful flare opens the short impact-mask window",
+          "actual": {
+            "activeFlashes": 2
+          },
+          "inputs": [
+            "Q during exposed recovery"
+          ]
+        },
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "bellower-real-counterattack",
+          "expected": "a recovery flare damages the exposed heavy",
+          "actual": {
+            "health": 3,
+            "original": 4
+          },
+          "inputs": [
+            "bait slam",
+            "move out",
+            "Q during recovery"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "global-focus-clock",
+      "status": "verified",
+      "implementation": [
+        "game/src/feedback.js:FocusClock",
+        "game/src/feedback.js:frameTiming",
+        "game/src/main.js:frame"
+      ],
+      "behavior": "A new nearby exposed heart starts 0.25 seconds of active real-time global 0.3 scale, with bounded catch-up, pause/reset rules, a two-second cooldown and reduced-motion bypass. Visual effects share the simulation delta.",
+      "feedback": "A brief whole-fen slowdown while the weak point lights up.",
+      "tests": [
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "global-focus-moment",
+          "expected": "a new exposed heart starts one bounded global slow-motion moment",
+          "actual": {
+            "remaining": 0.2333000000000011,
+            "cooldown": 1.9833000000000012,
+            "scale": 0.3,
+            "triggers": 1
+          },
+          "inputs": [
+            "bait slam",
+            "observe actual opening"
+          ]
+        },
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "focus-pause-freeze",
+          "expected": "pause freezes the remaining real-time focus window",
+          "actual": {
+            "first": 0.21660000000000035,
+            "second": 0.21660000000000035
+          },
+          "inputs": [
+            "Escape during focus",
+            "wait 180ms"
+          ]
+        },
+        {
+          "report": ".makefun-kit/combat-browser/report.json",
+          "check": "reduced-motion-heart",
+          "expected": "a real heart opening keeps its cue but triggers no time dilation under reduced motion",
+          "actual": {
+            "focus": {
+              "remaining": 0,
+              "cooldown": 0,
+              "scale": 1,
+              "triggers": 0
+            },
+            "bosses": [
+              {
+                "id": 6,
+                "alive": true,
+                "progress": 0,
+                "radius": 175,
+                "inside": false,
+                "emergency": false,
+                "exposed": true,
+                "inFlareRange": false,
+                "cooling": false,
+                "key": "Q"
+              }
+            ],
+            "feedback": {
+              "pickupFlights": 0,
+              "ghosts": 0,
+              "mists": 1,
+              "activeFlashes": 0
+            }
+          },
+          "inputs": [
+            "reduced motion",
+            "new run",
+            "bait and dodge slam"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gather-feedback",
+      "status": "verified",
+      "implementation": [
+        "game/src/feedback.js:resource",
+        "game/src/feedback.js:liveCues",
+        "game/src/ui.js:updateHint"
+      ],
+      "behavior": "Nearby gatherables gain a pale rim; working motion and event-driven pop/flight accompany actual inventory gains. The interaction prompt stays below the keeper.",
+      "feedback": "Contextual rim, nocturnal glint, harvest flight and a below-feet E prompt.",
+      "tests": [
+        {
+          "report": ".makefun-kit/readability/final-report.json",
+          "check": "below-feet-gather-feedback",
+          "expected": "real gathering creates a pickup flight and places its E prompt below the keeper",
+          "actual": {
+            "gathered": 2,
+            "foot": 433.72,
+            "hintTop": 473.484375,
+            "hintVisible": true,
+            "flights": 1
+          },
+          "inputs": [
+            "A 600ms",
+            "hold E 930ms"
+          ]
+        }
+      ],
+      "qualification": "The real-input test proves the gather/flight/prompt sequence; individual rim/glint aesthetics are rendered self-review, not a measured human-readability result."
+    },
+    {
+      "id": "complete-survival-loop",
+      "status": "verified",
+      "implementation": [
+        "game/src/survival.js:stepSurvival",
+        "game/src/main.js:begin"
+      ],
+      "behavior": "All three paid repairs lead to survival through the final hunt and dawn, with clean win/loss restarts.",
+      "feedback": "Bell progress, hunt warnings, outcome screens and fresh-run state.",
+      "tests": [
+        {
+          "report": "artifacts/playtest/expedition-report.json",
+          "check": "repair-root",
+          "expected": "1 bells repaired with inventory spent",
+          "actual": {
+            "bells": 1,
+            "inventory": {
+              "wood": 0,
+              "reed": 1,
+              "bulb": 0,
+              "amber": 2,
+              "meal": 6
+            }
+          },
+          "inputs": [
+            "hold E at bell"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/expedition-report.json",
+          "check": "repair-star",
+          "expected": "2 bells repaired with inventory spent",
+          "actual": {
+            "bells": 2,
+            "inventory": {
+              "wood": 0,
+              "reed": 1,
+              "bulb": 0,
+              "amber": 1,
+              "meal": 5
+            }
+          },
+          "inputs": [
+            "hold E at bell"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/expedition-report.json",
+          "check": "repair-moth",
+          "expected": "3 bells repaired with inventory spent",
+          "actual": {
+            "bells": 3,
+            "inventory": {
+              "wood": 0,
+              "reed": 1,
+              "bulb": 2,
+              "amber": 1,
+              "meal": 0
+            }
+          },
+          "inputs": [
+            "hold E at bell"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/expedition-report.json",
+          "check": "final-camp-fuel-reserve",
+          "expected": "three gathered wood increase the real final-camp fuel reserve",
+          "actual": {
+            "beforeWood": 4,
+            "wood": 1,
+            "fuel": 177.1333333333354
+          },
+          "inputs": [
+            "WASD to nearby wood",
+            "hold E to gather",
+            "WASD into brazier range",
+            "hold E to tend"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/expedition-report.json",
+          "check": "full-expedition-win",
+          "expected": "all three paid repairs followed by survival to dawn",
+          "actual": {
+            "mode": "won",
+            "bells": 3,
+            "built": 10,
+            "elapsed": 320.00000000003763
+          },
+          "inputs": [
+            "all route keyboard/mouse inputs in trace"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/expedition-report.json",
+          "check": "win-restart",
+          "expected": "fresh healthy run and cleared buildings/statistics",
+          "actual": {
+            "mode": "playing",
+            "health": 100,
+            "bells": 0,
+            "buildings": 1
+          },
+          "inputs": [
+            "click Wake once more"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/expedition-report.json",
+          "check": "exposure-damage-and-death",
+          "expected": "cold exposure lowers warmth and health to a loss",
+          "actual": {
+            "initialWarmth": 69.91233333333521,
+            "health": 0,
+            "mode": "lost"
+          },
+          "inputs": [
+            "actual movement then normal clock"
+          ]
+        },
+        {
+          "report": "artifacts/playtest/expedition-report.json",
+          "check": "death-restart",
+          "expected": "second restart also resets health and progress",
+          "actual": {
+            "health": 100,
+            "mode": "playing"
+          },
+          "inputs": [
+            "click Wake once more"
+          ]
+        }
+      ],
+      "qualification": "The exposed-water failure route includes creature damage and does not isolate cold as the cause of death."
     }
   ],
-  "screenshots": [
-    { "path": "screenshots/01-nightwatch.jpg", "sha256": "771c67d437fa09858e0f1a57062fe3df8f981d76b8d7b2fee947d6b5696989df", "bytes": 127267 },
-    { "path": "screenshots/02-gathering.jpg", "sha256": "81a847d7033596ca025425b7474d7bc64871612f78dd1ab81171b6519c7be9a8", "bytes": 156232 },
-    { "path": "screenshots/03-refuge.jpg", "sha256": "f828b52741d7c3b67cef364b042261200b694ee9b07ede1b2556563c34ce929b", "bytes": 171579 },
-    { "path": "screenshots/04-last-storm.jpg", "sha256": "c775f6da2142436694d9fada9f3d0a7538686e54474b83111f3cd8f595fa0c75", "bytes": 124068 }
-  ],
-  "screenshotVerification": "All four files were visually inspected and their hashes matched the actual expedition capture records. Each is 1280x800 and under 256 KiB.",
   "review": {
-    "priorIndependentSourceAudit": ".makefun-kit/audit-summary.md",
-    "systemsSelfReview": "Distinct enemy counters preserve the wood, food, light and repair-resource tradeoffs; ordinary kills do not create free lantern fuel.",
-    "playerExperienceSelfReview": "Shared warning geometry and exposed-heart feedback make different responses visible. Human enjoyment remains untested.",
-    "technicalSelfReview": "33 simulation regressions, matching browser build hashes, bounded populations and deterministic packaging passed.",
-    "competitionSelfReview": "Static offline game, genuine browser captures and byte-identical official dossier library; no official score asserted."
+    "scope": "Four sequential perspectives by the main agent are self-review; the earlier independent source/fixture audits are separately named in reports.",
+    "systemsSelfReview": "The final reserve check proves the wood/fire/objective tradeoff matters. Failure traces remain retained, including the policy that abandoned fire and shelter. Passive survival is not claimed.",
+    "playerExperienceSelfReview": "Inspected current raw HUD/map/combat captures and all four expedition images. The radial boundary, Space cue, Q heart reticle, below-feet gather prompt and optional map legend remain visible. Human interpretation and enjoyment are untested.",
+    "technicalSelfReview": "46 simulation tests and all current browser assertions pass; read-only inspectors, a shared timing delta, bounded populations/effects, pause/restart and equal complete package manifests are checked. Memory, GPU timing and other machines remain untested.",
+    "competitionSelfReview": "Static game, four native 1280x800 browser captures under the image cap and unchanged official dossier library pass local structural checks. Blind-round references are unavailable; no official rating or server acceptance is asserted."
   },
+  "screenshots": [
+    {
+      "path": "screenshots/01-nightwatch.jpg",
+      "bytes": 150153,
+      "sha256": "2d2e5b63d0182a3dc706d19505978fdcafb8bbfba425e222f54f33d06d1e58fa",
+      "capturedAt": "2026-12-01T10:31:59.439Z",
+      "simulationTime": 145.2833333333411,
+      "tide": "DAWNBREAK"
+    },
+    {
+      "path": "screenshots/02-gathering.jpg",
+      "bytes": 179835,
+      "sha256": "7f5badd8476c780d56448994a96f104ae5d372af8f928916e1bbf020e1151e5f",
+      "capturedAt": "2026-12-01T10:29:43.670Z",
+      "simulationTime": 9.866666666666736,
+      "tide": "DAYLIGHT"
+    },
+    {
+      "path": "screenshots/03-refuge.jpg",
+      "bytes": 196354,
+      "sha256": "a03ebca4f307e6ad95ac2c2988a9e0f89e97d0e62d621ef3497781310181d865",
+      "capturedAt": "2026-12-01T10:29:57.157Z",
+      "simulationTime": 23.36666666666662,
+      "tide": "DAYLIGHT"
+    },
+    {
+      "path": "screenshots/04-last-storm.jpg",
+      "bytes": 132270,
+      "sha256": "11f738f7fb437313a38758ff577f06d83583d27be83384c387ea99e187300f7c",
+      "capturedAt": "2026-12-01T10:34:02.990Z",
+      "simulationTime": 267.78333333341845,
+      "tide": "DUSK"
+    }
+  ],
   "visualDetector": {
     "status": "PASS",
     "severity": 0,
-    "gatingFindings": 0,
-    "advisoryFindings": 7,
+    "gating": 0,
+    "advisory": 7,
     "externalStylesheets": 1,
-    "qualification": "Style verdict is a lower bound because CSS input is partial. HUD and scrollable guide advisories were retained after viewport and visual review."
+    "qualification": "Partial stylesheet input makes the static style verdict a lower bound. Actual viewport, font and screenshot review are separate evidence."
+  },
+  "browserTiming": {
+    "method": "local-browser-profile",
+    "buildId": "4dfdc0129ec94d3b6b846dae07870c74cdf06c1cda2c0744d6f2501e9ac41858",
+    "frameWorkMs": {
+      "samples": 1800,
+      "median": 3,
+      "p95": 4.5999999940395355,
+      "maximum": 8.099999994039536
+    },
+    "frameIntervalsMs": {
+      "samples": 1800,
+      "median": 16.70000000001164,
+      "p95": 16.79999999998836,
+      "maximum": 100.09999999997672
+    },
+    "qualification": "Actual final expedition samples on this Windows desktop browser. They are not an isolated benchmark, GPU timing, or a universal FPS guarantee.",
+    "historicalBaseline": {
+      "buildId": "24cfe267a18e94e239645bcb4e501df7e38a8c1461c2dbd18d93054fd0ca86ba",
+      "frameWorkMs": {
+        "samples": 1800,
+        "median": 3.9000000059604645,
+        "p95": 5.700000002980232,
+        "maximum": 11.700000002980232
+      },
+      "frameIntervalsMs": {
+        "samples": 1800,
+        "median": 16.699999999953434,
+        "p95": 16.79999999998836,
+        "maximum": 116.69999999995343
+      },
+      "qualification": "Historical same-machine expedition timing, not an isolated hardware benchmark."
+    }
   },
   "limitations": {
-    "humanEnjoyment": "UNTESTED: automated gameplay is not a human playtest.",
-    "physicalDevicePerformance": "UNTESTED beyond the recorded Windows desktop browser; no universal 60 FPS claim.",
-    "isolatedColdDeathBrowserProof": "UNTESTED: the browser scenario named exposure-damage-and-death also includes creature damage. Its final loss screen names a Reedstalker rush; the historical raw test label is retained.",
-    "topThreeComparison": "BLOCKED: the blind-round board withholds public ranks and competitor captures.",
-    "officialGrade": "UNTESTED: local checks do not establish server acceptance or an official rating.",
-    "externalPublication": "No push, deployment or submission."
+    "humanEnjoyment": "UNTESTED: no human playtest claimed.",
+    "topThreeComparison": "BLOCKED: blind-round competitor captures unavailable.",
+    "devicePerformance": "Only this Windows desktop Edge environment was exercised; no universal FPS claim.",
+    "officialGrade": "No server grade, push, deployment or submission.",
+    "isolatedColdDeath": "UNTESTED in the browser route; its historic scenario name includes exposure but creatures remain active."
   }
 }

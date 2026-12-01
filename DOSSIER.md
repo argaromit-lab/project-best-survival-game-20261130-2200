@@ -25,7 +25,7 @@ Explore → discover exposed routes → gather → choose a resource sink → bu
 
 ## Controls
 
-WASD/arrows move, Shift sprints, Space dodges. Hold E or left mouse to work on a nearby resource, brazier or bell. B opens plans and 1–4 select a structure; click the ground to place it. Right mouse or Q flares the lantern, or cancels a selected plan. F eats, C cooks at fire, R refills the lantern with amber. M expands the map, H opens the field guide, Esc cancels or pauses.
+WASD/arrows move, Shift sprints, Space dodges. Hold E or left mouse to work on a nearby resource, brazier or bell. B opens plans and 1–4 select a structure; click the ground to place it. Right mouse or Q flares the lantern, or cancels a selected plan. F eats, C cooks at fire, R refills the lantern with amber. M expands the map, H opens the field guide, U toggles minimal reminders, and Esc cancels or pauses.
 
 ## Implementation map
 
@@ -35,6 +35,8 @@ WASD/arrows move, Shift sprints, Space dodges. Hold E or left mouse to work on a
 | `game/src/world.js` | Islands, shoals, resource placement, continuous ground height and tide |
 | `game/src/survival.js` | Authoritative survival loop, gathering, inventory, construction, cooking, repairs, win/loss |
 | `game/src/threats.js` | Five creature roles, perception, telegraphs, attacks, counters and the hunt director |
+| `game/src/presentation.js` | Read-only terrain classification, regional colors, bell bearings and contextual danger signals |
+| `game/src/feedback.js` | Bounded Canvas rims, glints, harvest flights, creature flashes/eyes, corner cues and the global focus clock |
 | `game/src/input.js` | Native keyboard/pointer intent boundary and focus cleanup |
 | `game/src/art.js` | Original procedural vector illustration and cached vegetation sprites |
 | `game/src/renderer.js` | Camera, terrain, Y-sorted world, light, weather, telegraphs and event feedback |

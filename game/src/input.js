@@ -9,6 +9,7 @@ export class KeeperInput {
       if (!event.repeat && event.code === 'KeyB') controls.build();
       if (!event.repeat && event.code === 'KeyH') controls.guide();
       if (!event.repeat && event.code === 'KeyM') controls.map();
+      if (!event.repeat && event.code === 'KeyU') controls.minimalHud();
       if (!event.repeat && event.code === 'Enter' && controls.isTitle()) controls.start();
     });
     window.addEventListener('keyup', event => this.keys.delete(event.code));

@@ -58,11 +58,53 @@ function paintGrass(ctx, random) {
   }
 }
 function paintRock(ctx, random) {
-  ellipse(ctx, 0, 1, 24, 9, '#102b2c36');
-  ctx.beginPath(); ctx.moveTo(-25, 0); ctx.lineTo(-20, -18); ctx.lineTo(-4, -30); ctx.lineTo(19, -22); ctx.lineTo(28, -2); ctx.lineTo(12, 7); ctx.closePath(); ctx.fillStyle = '#61786c'; ctx.fill();
-  ctx.beginPath(); ctx.moveTo(-20, -18); ctx.lineTo(-4, -30); ctx.lineTo(19, -22); ctx.lineTo(1, -12); ctx.closePath(); ctx.fillStyle = '#9aab8b'; ctx.fill();
-  line(ctx, [1, -12, 3, 4], '#3f5c56', 1.5);
-  for (let i = 0; i < 7; i++) ellipse(ctx, (random() - .5) * 35, -8 - random() * 12, 4 + random() * 4, 2, '#819665');
+  const width = 18 + random() * 20, height = 18 + random() * 28, peak = (random() - .5) * width;
+  ellipse(ctx, 0, 1, width, 9, '#102b2c36');
+  ctx.beginPath(); ctx.moveTo(-width, 0); ctx.lineTo(-width * .74, -height * .7); ctx.lineTo(peak, -height); ctx.lineTo(width * .8, -height * .68); ctx.lineTo(width, -2); ctx.lineTo(width * .4, 7); ctx.closePath(); ctx.fillStyle = '#58747b'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-width * .74, -height * .7); ctx.lineTo(peak, -height); ctx.lineTo(width * .8, -height * .68); ctx.lineTo(1, -height * .35); ctx.closePath(); ctx.fillStyle = '#acbdb2'; ctx.fill();
+  line(ctx, [1, -height * .35, 3, 4], '#324f5d', 1.8);
+  if (random() > .5) line(ctx, [-width * .6, -height * .5, 0, -height * .58, width * .55, -height * .4], '#dde2c8', 1.4);
+  for (let i = 0; i < 5; i++) ellipse(ctx, (random() - .5) * width, -5 - random() * height * .5, 3 + random() * 4, 2, '#91a96e');
+}
+function paintAlder(ctx, random) {
+  const lean = (random() - .5) * 26;
+  ellipse(ctx, 0, 0, 38, 12, '#102c3945');
+  for (const side of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(side * 5, -5); ctx.bezierCurveTo(side * 22, -60, lean + side * 11, -101, lean + side * 34, -160);
+    ctx.strokeStyle = '#314f5a'; ctx.lineWidth = 12; ctx.stroke(); ctx.strokeStyle = '#b3c9bb'; ctx.lineWidth = 7; ctx.stroke();
+    for (let j = 0; j < 6; j++) {
+      const y = -35 - j * 20, x = lean * j / 7 + side * (8 + j * 3);
+      line(ctx, [x - 4, y, x + 5, y - 2], '#4d6870', 2);
+      const end = x + side * (22 + random() * 22);
+      line(ctx, [x, y, end, y - 18], '#809c91', 3);
+      for (let k = 0; k < 5; k++) leaf(ctx, end + (random() - .5) * 36, y - 12 + (random() - .5) * 27, side * .6 + random() - .5, 19 + random() * 16, 8, ['#506f74', '#819e95', '#b6b8a3', '#b2a0b3'][k % 4]);
+    }
+    line(ctx, [side * 5, -6, side * 24, 3, side * 36, 0], '#7e9d8b', 4);
+  }
+}
+function paintSnag(ctx, random) {
+  ellipse(ctx, 0, 1, 32, 10, '#102b3048');
+  const lean = (random() - .5) * 25;
+  ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(-8, -42); ctx.lineTo(lean - 8, -110); ctx.lineTo(lean + 7, -137); ctx.lineTo(lean + 3, -74); ctx.lineTo(15, -8); ctx.lineTo(29, 3); ctx.closePath(); ctx.fillStyle = '#52645a'; ctx.fill();
+  for (const side of [-1, 1]) { line(ctx, [lean, -74, lean + side * 31, -99, lean + side * 40, -128], '#65786a', 7); line(ctx, [lean + side * 30, -100, lean + side * 48, -97], '#99a789', 2); }
+  line(ctx, [-5, -10, -1, -55, lean - 1, -97], '#b3af82', 2);
+  ellipse(ctx, 1, -30, 6, 14, '#233f41');
+  for (let i = 0; i < 3; i++) { ellipse(ctx, -10 - i * 3, -29 - i * 10, 9 - i, 4, '#b88e72'); line(ctx, [-18 - i * 2, -29 - i * 10, -4 - i * 2, -30 - i * 10], '#e4c6a1', 1.5); }
+}
+function paintFern(ctx, random) {
+  for (let i = 0; i < 6; i++) {
+    const x = (i - 2.5) * 9, h = 15 + random() * 23;
+    line(ctx, [0, 0, x, -h], '#9fba79', 1.4);
+    for (let j = 1; j < 6; j++) { const t = j / 6, px = x * t, py = -h * t; for (const side of [-1, 1]) leaf(ctx, px, py, side * .9, 9 * (1 - t) + 4, 3, side < 0 ? '#5d946e' : '#a2bc80'); }
+  }
+}
+function paintFlowers(ctx, random) {
+  for (let i = 0; i < 4; i++) {
+    const x = (random() - .5) * 37, y = -6 - random() * 17;
+    line(ctx, [x, 1, x + 2, y], '#668f75', 1.2);
+    for (let j = 0; j < 5; j++) ellipse(ctx, x + 2 + Math.cos(j * 1.257) * 3.5, y + Math.sin(j * 1.257) * 2.5, 2.3, 1.7, i % 2 ? '#ddc1d5' : '#e8d795');
+    ellipse(ctx, x + 2, y, 1.6, 1.6, '#fff1bd');
+  }
 }
 function paintWood(ctx, random) {
   ctx.save(); ctx.rotate(-.23);
@@ -104,14 +146,17 @@ function paintAmber(ctx, random) {
 
 export function createArtBank() {
   const bank = new Map();
-  for (const kind of ['tree', 'grass', 'rock', 'wood', 'reed', 'bulb', 'amber']) {
+  for (const kind of ['tree', 'alder', 'snag', 'fern', 'flower', 'grass', 'rock', 'wood', 'reed', 'bulb', 'amber']) {
     for (let v = 0; v < 6; v++) {
-      const canvas = document.createElement('canvas'); canvas.width = kind === 'tree' ? 230 : 120; canvas.height = kind === 'tree' ? 265 : 135;
+      const tall = ['tree', 'alder', 'snag'].includes(kind);
+      const canvas = document.createElement('canvas'); canvas.width = tall ? 230 : 120; canvas.height = tall ? 265 : 135;
       const ctx = canvas.getContext('2d'); const anchor = { x: canvas.width / 2, y: canvas.height - 24 };
       ctx.translate(anchor.x, anchor.y);
       const random = randomGenerator(187 + v * 19 + kind.charCodeAt(0));
-      ({ tree: paintWillow, grass: paintGrass, rock: paintRock, wood: paintWood, reed: paintReeds, bulb: paintBulb, amber: paintAmber })[kind](ctx, random);
-      bank.set(`${kind}${v}`, { canvas, ...anchor });
+      ({ tree: paintWillow, alder: paintAlder, snag: paintSnag, fern: paintFern, flower: paintFlowers, grass: paintGrass, rock: paintRock, wood: paintWood, reed: paintReeds, bulb: paintBulb, amber: paintAmber })[kind](ctx, random);
+      let rim;
+      if (['wood', 'reed', 'bulb', 'amber'].includes(kind)) { rim = document.createElement('canvas'); rim.width = canvas.width; rim.height = canvas.height; const r = rim.getContext('2d'); r.drawImage(canvas, 0, 0); r.globalCompositeOperation = 'source-in'; r.fillStyle = '#fff0c0'; r.fillRect(0, 0, rim.width, rim.height); }
+      bank.set(`${kind}${v}`, { canvas, rim, ...anchor });
     }
   }
   return bank;
