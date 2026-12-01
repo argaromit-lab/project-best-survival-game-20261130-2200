@@ -118,9 +118,9 @@
       "behavior": "Three paid bell repairs escalate hunts; survive the final hunt to dawn; win and loss both restart cleanly.",
       "feedback": "Bell checklist, hunt warnings, storm lighting and terminal screens.",
       "browserChecks": ["repair-root", "repair-star", "repair-moth", "full-expedition-win", "win-restart", "exposure-damage-and-death", "death-restart"],
-      "scenario": "Normal browser clock with WASD, gather, build, cook, eat, dodge and flare inputs; then a separate exposed-water failure.",
-      "expected": "Reach a win after all three repairs; reach a loss from exposure; restart each outcome.",
-      "actual": "Expedition won at approximately 320 simulation seconds with three bells; separate failure and both restart checks passed."
+      "scenario": "Normal browser clock with WASD, gather, build, cook, eat, dodge and flare inputs; then a separate exposed-water route with active creatures.",
+      "expected": "Reach a win after all three repairs; reach a loss on the exposed-water route; restart each outcome.",
+      "actual": "Expedition won at approximately 320 simulation seconds with three bells. The separate loss screen names a Reedstalker rush; that route proves loss and restart, not isolated death from cold. Both restart checks passed."
     }
   ],
   "screenshots": [
@@ -148,6 +148,7 @@
   "limitations": {
     "humanEnjoyment": "UNTESTED: automated gameplay is not a human playtest.",
     "physicalDevicePerformance": "UNTESTED beyond the recorded Windows desktop browser; no universal 60 FPS claim.",
+    "isolatedColdDeathBrowserProof": "UNTESTED: the browser scenario named exposure-damage-and-death also includes creature damage. Its final loss screen names a Reedstalker rush; the historical raw test label is retained.",
     "topThreeComparison": "BLOCKED: the blind-round board withholds public ranks and competitor captures.",
     "officialGrade": "UNTESTED: local checks do not establish server acceptance or an official rating.",
     "externalPublication": "No push, deployment or submission."
