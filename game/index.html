@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#183f45">
+  <meta name="description" content="An original tidal survival game. Gather what the fen gives, build above the returning sea, and keep a little fire.">
+  <title>Wickfen, Keep a little fire</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a4045'/%3E%3Cpath d='M18 43h28M23 40V24h18v16M27 23q-1-14 5-14t5 14M32 28q-12 12 0 12t0-12' fill='none' stroke='%23efd095' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/main.js"></script>
+<style id="gesso-text-wrap">h1,h2,h3{text-wrap:balance}p,li,figcaption,blockquote{text-wrap:pretty}</style>
+<style id="gesso-font-smoothing">html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}</style>
+</head>
+<body>
+  <canvas id="world" aria-label="Wickfen survival game world. Use WASD to move and E to gather." tabindex="0"></canvas>
+  <div id="hud" hidden>
+    <header class="topline">
+      <div class="wordmark"><svg viewBox="0 0 40 52" aria-hidden="true"><path d="M8 40h24M11 37V17h18v20M15 17q-1-13 5-13t5 13M20 24c-11 13 9 17 0 0ZM6 46q7-5 14 0t14 0"/></svg><div><strong>Wickfen</strong><span>Keep a little fire.</span></div></div>
+      <div class="heading-objective"><span id="objective-label">Rekindle the tide bells</span><div id="bell-progress" aria-label="Tide bell progress"></div></div>
+      <div class="clock"><svg id="clock-art" viewBox="0 0 44 44" aria-hidden="true"></svg><div><strong id="day-label">Day 1</strong><span id="phase-label">Daylight</span></div><button id="pause-button" class="quiet-button" aria-label="Pause game" title="Pause (Esc)">Ⅱ</button></div>
+    </header>
+    <section class="vitals" aria-label="Survival status">
+      <div class="vital health"><div><span>Health</span><strong id="health-value">100</strong></div><div class="track"><i id="health-bar"></i></div></div>
+      <div class="vital hunger"><div><span>Hunger</span><strong id="hunger-value">86</strong></div><div class="track"><i id="hunger-bar"></i></div></div>
+      <div class="vital warmth"><div><span>Warmth</span><strong id="warmth-value">88</strong></div><div class="track"><i id="warmth-bar"></i></div></div>
+      <div class="lantern-stat"><span class="lantern-symbol"></span><span>Lantern <strong id="lantern-value">80</strong></span><kbd>R</kbd><span class="stamina-track" title="Stamina"><i id="stamina-bar"></i></span></div>
+      <p id="exposure" aria-live="polite">Dry ground</p>
+    </section>
+    <section class="tide-panel" aria-label="Tide forecast and hunting pressure"><div><span id="tide-label">Low tide</span><strong id="tide-direction">Receding</strong></div><div class="tide-track"><i id="tide-bar"></i><span></span><span></span><span></span></div><p id="weather-label">A quiet wind off the water</p><p id="hunt-label" role="status">The reeds are listening</p></section>
+    <div id="interaction-hint" class="interaction-hint" hidden></div>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <div id="build-tray" class="build-tray" hidden><div class="tray-heading"><span>Make a way home</span><small>Click to place · right-click to cancel</small></div><div id="recipe-list"></div></div>
+    <footer class="satchel">
+      <button id="build-button" class="build-button"><svg class="hammer-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="m8 25 13-15m-9-4 5-3 12 9-4 5-9-7-4 1-5-3Z"/></svg><span>Build<kbd>B</kbd></span></button>
+      <div class="inventory-wrap"><div class="inventory-heading"><span>Satchel</span><span id="capacity">6 / 36</span></div><div id="inventory" class="inventory"></div></div>
+      <div class="quick-actions"><button id="eat-button" title="Eat a roast or raw bulb (F)"><kbd>F</kbd> Eat</button><button id="cook-button" title="Roast a bulb beside a lit fire (C)"><kbd>C</kbd> Roast</button></div>
+    </footer>
+    <div class="location"><span class="location-line"></span><span id="region">Cinder Rest</span><small id="footnote">WASD move · E gather · right-click flare</small></div>
+    <aside class="map-panel"><button id="map-button" title="Expand map (M)"><span>The fen</span><kbd>M</kbd></button><canvas id="fen-map" width="220" height="175" aria-label="Map showing the keeper, islands, and three tide bells"></canvas><div class="map-key"><span><i></i>You</span><span><i></i>Tide bell</span></div></aside>
+    <button id="help-button" class="help-button" title="Field guide (H)">Field guide <kbd>H</kbd></button>
+  </div>
+  <section id="title-screen" class="screen title-screen" aria-label="Main menu">
+    <div class="title-copy"><div class="title-emblem" aria-hidden="true"><svg viewBox="0 0 100 78"><path d="M28 55h44M33 51V24h34v27M40 24Q37 3 50 3t10 21M50 32c-18 20 16 24 0 0ZM12 67q12-8 24 0t24 0 24 0M22 76q10-6 20 0t20 0 20 0"/></svg></div><h1>Wickfen</h1><p class="title-motto">Keep a little fire.</p><p class="title-story">The sea returns each night.<br>You must, too.</p><p class="title-description">Gather what the fen gives. Build above the rising tide. Rekindle three ancient bells, and guide the dawn home.</p><button id="start-button" class="primary-button">Wake the keeper <span aria-hidden="true">↗</span></button><div class="title-controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>E</kbd> Hold to gather</span><span><kbd>1</kbd>–<kbd>4</kbd> Build</span></div><p class="title-note">An original survival tale for keyboard &amp; mouse.</p></div>
+    <div class="title-world-caption"><span>Cinder Rest</span><p>The last warm place<br>in a very large sea.</p></div>
+  </section>
+  <section id="pause-screen" class="screen modal-screen" hidden aria-label="Game paused"><div class="modal"><p class="modal-kicker">The tide can wait.</p><h2>Take a breath.</h2><p id="pause-reason">Your fire will be here when you return.</p><button id="resume-button" class="primary-button">Return to the fen</button><button id="restart-pause" class="text-button">Begin again</button><button id="guide-pause" class="text-button">Read the field guide</button></div></section>
+  <section id="ending-screen" class="screen modal-screen" hidden aria-label="Run complete"><div class="modal ending"><p class="modal-kicker" id="ending-kicker"></p><h2 id="ending-title"></h2><p id="ending-description"></p><div id="run-stats" class="run-stats"></div><button id="restart-button" class="primary-button">Wake once more</button><button id="menu-button" class="text-button">Back to the shore</button></div></section>
+  <section id="guide-screen" class="screen guide-screen" hidden aria-label="Field guide">
+    <div class="guide">
+      <div class="guide-heading"><h2>A keeper’s field guide</h2><button id="close-guide" class="quiet-button" aria-label="Close field guide">×</button></div>
+      <p>The fen is a place of borrowed paths. Learn what comes back with the water.</p>
+      <div class="guide-columns">
+        <section>
+          <h3>Keep yourself alive</h3>
+          <p><b>Dry feet matter.</b> Wading slows and chills you. Cold burns through food; zero hunger or warmth costs health. Braziers warm you, and warm, well-fed keepers slowly heal.</p>
+          <p><b>Food or comfort?</b> Pink bulbs can be eaten raw, but they chill you. Roast them beside a lit brazier for more food, warmth and healing. Defeated small creatures leave a gatherable bulb.</p>
+          <p><b>The lantern is finite.</b> A flare burns small creatures, pushes survivors away and clears nearby spore clouds. Sun amber refills the lantern, builds braziers, and restores tide bells. Spend it deliberately.</p>
+          <h3>Make your own ground</h3>
+          <p>Reedwalks stay above the highest tide. Braziers repel mudlings and reedstalkers, but heavy armor and airborne spores can cross their light. Shelters block spore damage and slow hunger. Snares catch ground creatures for amber; a bellower needs two traps, or a trap followed by well-timed flares.</p>
+          <h3>Read the hunt</h3>
+          <p>The forecast warns before a hunting party arrives. Use the lull to gather and prepare. Nights bring larger mixed packs. Every repaired bell calls a new hunt; the final storm tests your route, food and defenses together.</p>
+        </section>
+        <section>
+          <h3>Know what follows you</h3>
+          <p><b>Mudlings</b> pause, then rush down the amber lane. Dodge sideways, lure them into a snare, or retreat to firelight.</p>
+          <p><b>Reedstalkers</b> are thin, amber-eyed hunters. They approach from your flank and crouch before leaping at a fixed point. Move across their lane; a flare can finish one.</p>
+          <p><b>Sporebacks</b> keep their distance. Violet circles mark where their lobbed spores will land. Leave the circle, clear it with a flare, or take cover in a reed shelter.</p>
+          <p><b>Bellowers</b> wear stone armor and ignore fire. Raised fists warn of a spreading shockwave. Dodge through the ring, then flare the glowing exposed heart. Snares crack their armor.</p>
+          <p><b>Hushwings</b> wake after dark, following and draining light. Flare before they reach your lantern or brazier.</p>
+          <h3>Give the dawn a voice</h3>
+          <p>Restore the three marked tide bells, each for <b>4 wood + 3 amber</b>. Then survive until dawn.</p>
+          <dl class="controls-list"><dt>WASD / arrows</dt><dd>Move</dd><dt>Shift / Space</dt><dd>Sprint / dodge</dd><dt>Hold E / left mouse</dt><dd>Gather, refuel or repair nearby</dd><dt>1–4 / B</dt><dd>Select building / plans</dd><dt>Right mouse / Q</dt><dd>Lantern flare; cancel a plan</dd><dt>F / C / R</dt><dd>Eat / roast / refill lantern</dd><dt>M / H / Esc</dt><dd>Map / guide / pause</dd></dl>
+        </section>
+      </div>
+      <button id="guide-return" class="primary-button">I’ll keep the fire</button>
+    </div>
+  </section>
+  <div class="global-settings"><button id="sound-button" title="Toggle sound" aria-label="Mute sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4ZM17 8q5 4 0 8M19 4q9 8 0 16"/></svg><span id="sound-state">Sound on</span></button></div>
+  <div id="size-notice">Wickfen needs a wider view.<br>Use a desktop browser in landscape.</div>
+</body>
+</html>

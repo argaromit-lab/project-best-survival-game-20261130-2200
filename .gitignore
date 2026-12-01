@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+.makefun-kit/
+out/
+node_modules/
+# Generated, reproducible test logs/captures are local evidence, not game source.
+artifacts/playtest/
+transcripts*.tar.gz

@@ -1,0 +1,43 @@
+{
+  "game": "Wickfen",
+  "scope": "Local upgrade; no push, publication or submission",
+  "buildId": "24cfe267a18e94e239645bcb4e501df7e38a8c1461c2dbd18d93054fd0ca86ba",
+  "date": "2026-12-01",
+  "objective": "Varied, challenging monster encounters within the existing tidal survival game",
+  "results": {
+    "simulation": { "status": "PASS", "tests": 33, "failures": 0, "report": ".makefun-kit/h3-tests.log" },
+    "browserCore": { "status": "PASS", "checks": 17, "report": "artifacts/playtest/core-browser-report.json" },
+    "browserCombat": { "status": "PASS", "checks": 10, "report": ".makefun-kit/combat-browser/report.json" },
+    "browserExpedition": { "status": "PASS", "checks": 18, "report": "artifacts/playtest/expedition-report.json" },
+    "packaging": { "status": "PASS", "identicalCompleteManifests": true, "report": ".makefun-kit/package-determinism.json" }
+  },
+  "mechanics": [
+    { "id": "flanking-leap", "source": "game/src/threats.js", "feedback": "Amber-eyed crouch and capsule warning", "proof": "reedstalker-real-dodge", "status": "verified-browser" },
+    { "id": "ranged-spores", "source": "game/src/threats.js", "feedback": "Violet landing circle and persistent cloud", "proof": "sporeback-real-zone-dodge", "status": "verified-browser" },
+    { "id": "armored-heavy", "source": "game/src/threats.js", "feedback": "Raised fists, shock ring and exposed heart", "proof": "bellower-real-armor, bellower-real-recovery-window, bellower-real-counterattack", "status": "verified-browser" },
+    { "id": "shelter-counter", "source": "game/src/threats.js", "feedback": "Roof blocks spore damage", "proof": "shelter simulation regression and built shelters in full expedition", "status": "verified-simulation-and-browser" },
+    { "id": "mixed-hunts", "source": "game/src/threats.js", "feedback": "Warning countdown, arrivals and recovery lull", "proof": "full-expedition-win, seeded director and spawn-boundary regressions", "status": "verified-simulation-and-browser" },
+    { "id": "complete-loop", "source": "game/src/survival.js", "feedback": "Three repaired bells, final hunt, dawn, endings and retry", "proof": "full-expedition-win, win-restart, exposure-damage-and-death, death-restart", "status": "verified-browser" }
+  ],
+  "evolution": {
+    "H0": "Two roles, four initial guards, live cap ten; baseline anchor retained locally",
+    "H1": "Cached fire/snare candidates retained; identical seeded policies; synthetic 6000-step median 223.55 to 68.25 ms",
+    "H2": "Five roles and hunting parties retained; original panic-flare expedition policy failed through amber exhaustion",
+    "H3": "Fair attack bounds, ordered sweeps, preserved dodge immunity, distant-population retirement and mandatory final hunt; seven initial guards and live cap twenty-four",
+    "performanceLimit": "Synthetic Node timing does not establish browser FPS; H3 changes behavior so its timing is not an equivalent H0 benchmark"
+  },
+  "review": {
+    "independent": "Source audit and independent Node counterexamples; all reported defects resolved, including 23/24 parked-enemy annulus cases",
+    "selfReview": "Systems, player experience, technical reliability and competition contract reviewed sequentially",
+    "visual": "Actual final captures inspected; viewport/font/SVG bounds checked at 1280x800 and 1024x768",
+    "browserErrors": 0,
+    "externalGameRequests": 0
+  },
+  "limitations": {
+    "humanEnjoyment": "UNTESTED; automated completion is not a human fun rating",
+    "topThreeComparison": "BLOCKED; public ranks and competitor captures withheld during blind rounds",
+    "deviceCoverage": "Windows desktop Edge only; no universal performance or mobile claim",
+    "officialGrade": "Not requested or obtained; local pre-submit checks do not establish server acceptance"
+  },
+  "rawEvidence": "Full input/state traces, measurements and diagnostic dumps remain local in .makefun-kit and artifacts/playtest rather than being duplicated into the deliverable"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "wickfen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.ts",
+    "test": "node --test tests/*.test.mjs",
+    "package": "node main.ts"
+  },
+  "engines": { "node": ">=22.18.0" }
+}
